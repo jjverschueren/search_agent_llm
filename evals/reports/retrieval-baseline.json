@@ -1,0 +1,342 @@
+{
+  "run_at": "2026-09-04T02:04:13.548145+00:00",
+  "conclusion": "No ranking quality improvement over overlap on this small authored set; do not infer production accuracy.",
+  "results": [
+    {
+      "evaluation_kind": "offline_retrieval_only",
+      "mode": "overlap",
+      "split": "dev",
+      "dataset_sha256": "5313a13847eb28b0e7570a9e0b64b7a83bc3f139a2cd67b618b0b8f3a2e2fc9a",
+      "corpus_sha256": "10543950e2c1666b5e8ef91e723e37af979643f837e0799b8ae1e0eebd01bb04",
+      "corpus_documents": 9,
+      "cases": 24,
+      "answerable_cases": 20,
+      "refusal_cases": 4,
+      "hit_at_5": 1,
+      "mrr_at_5": 1,
+      "refusal_accuracy": 1,
+      "answerability_accuracy": 1,
+      "false_refusals": 0,
+      "false_acceptances": 0,
+      "elapsed_retrieval_ms": 1.272,
+      "mean_retrieval_ms": 0.053,
+      "by_category": {
+        "api": {
+          "cases": 7,
+          "answerable_cases": 7,
+          "refusal_cases": 0,
+          "hit_at_5": 1,
+          "mrr_at_5": 1,
+          "refusal_accuracy": null,
+          "answerability_accuracy": 1,
+          "false_refusals": 0,
+          "false_acceptances": 0
+        },
+        "definition": {
+          "cases": 6,
+          "answerable_cases": 6,
+          "refusal_cases": 0,
+          "hit_at_5": 1,
+          "mrr_at_5": 1,
+          "refusal_accuracy": null,
+          "answerability_accuracy": 1,
+          "false_refusals": 0,
+          "false_acceptances": 0
+        },
+        "methodology": {
+          "cases": 4,
+          "answerable_cases": 4,
+          "refusal_cases": 0,
+          "hit_at_5": 1,
+          "mrr_at_5": 1,
+          "refusal_accuracy": null,
+          "answerability_accuracy": 1,
+          "false_refusals": 0,
+          "false_acceptances": 0
+        },
+        "out_of_scope": {
+          "cases": 4,
+          "answerable_cases": 0,
+          "refusal_cases": 4,
+          "hit_at_5": null,
+          "mrr_at_5": null,
+          "refusal_accuracy": 1,
+          "answerability_accuracy": 1,
+          "false_refusals": 0,
+          "false_acceptances": 0
+        },
+        "policy": {
+          "cases": 3,
+          "answerable_cases": 3,
+          "refusal_cases": 0,
+          "hit_at_5": 1,
+          "mrr_at_5": 1,
+          "refusal_accuracy": null,
+          "answerability_accuracy": 1,
+          "false_refusals": 0,
+          "false_acceptances": 0
+        }
+      },
+      "caveats": [
+        "AI-authored questions and labels; not human-reviewed or an independent test set.",
+        "Small synthetic corpus and obvious off-topic negatives inflate apparent performance.",
+        "Frozen means a checked-in split, not an unseen test for the authoring model.",
+        "Retrieval only: no evidence of live LLM faithfulness, numerical accuracy, or agent quality.",
+        "Latency excludes loading, network, PDF extraction, and model generation.",
+        "Lexical refusal is not a calibrated answerability or semantic relevance assessment."
+      ]
+    },
+    {
+      "evaluation_kind": "offline_retrieval_only",
+      "mode": "bm25",
+      "split": "dev",
+      "dataset_sha256": "5313a13847eb28b0e7570a9e0b64b7a83bc3f139a2cd67b618b0b8f3a2e2fc9a",
+      "corpus_sha256": "10543950e2c1666b5e8ef91e723e37af979643f837e0799b8ae1e0eebd01bb04",
+      "corpus_documents": 9,
+      "cases": 24,
+      "answerable_cases": 20,
+      "refusal_cases": 4,
+      "hit_at_5": 1,
+      "mrr_at_5": 1,
+      "refusal_accuracy": 1,
+      "answerability_accuracy": 1,
+      "false_refusals": 0,
+      "false_acceptances": 0,
+      "elapsed_retrieval_ms": 1.652,
+      "mean_retrieval_ms": 0.069,
+      "by_category": {
+        "api": {
+          "cases": 7,
+          "answerable_cases": 7,
+          "refusal_cases": 0,
+          "hit_at_5": 1,
+          "mrr_at_5": 1,
+          "refusal_accuracy": null,
+          "answerability_accuracy": 1,
+          "false_refusals": 0,
+          "false_acceptances": 0
+        },
+        "definition": {
+          "cases": 6,
+          "answerable_cases": 6,
+          "refusal_cases": 0,
+          "hit_at_5": 1,
+          "mrr_at_5": 1,
+          "refusal_accuracy": null,
+          "answerability_accuracy": 1,
+          "false_refusals": 0,
+          "false_acceptances": 0
+        },
+        "methodology": {
+          "cases": 4,
+          "answerable_cases": 4,
+          "refusal_cases": 0,
+          "hit_at_5": 1,
+          "mrr_at_5": 1,
+          "refusal_accuracy": null,
+          "answerability_accuracy": 1,
+          "false_refusals": 0,
+          "false_acceptances": 0
+        },
+        "out_of_scope": {
+          "cases": 4,
+          "answerable_cases": 0,
+          "refusal_cases": 4,
+          "hit_at_5": null,
+          "mrr_at_5": null,
+          "refusal_accuracy": 1,
+          "answerability_accuracy": 1,
+          "false_refusals": 0,
+          "false_acceptances": 0
+        },
+        "policy": {
+          "cases": 3,
+          "answerable_cases": 3,
+          "refusal_cases": 0,
+          "hit_at_5": 1,
+          "mrr_at_5": 1,
+          "refusal_accuracy": null,
+          "answerability_accuracy": 1,
+          "false_refusals": 0,
+          "false_acceptances": 0
+        }
+      },
+      "caveats": [
+        "AI-authored questions and labels; not human-reviewed or an independent test set.",
+        "Small synthetic corpus and obvious off-topic negatives inflate apparent performance.",
+        "Frozen means a checked-in split, not an unseen test for the authoring model.",
+        "Retrieval only: no evidence of live LLM faithfulness, numerical accuracy, or agent quality.",
+        "Latency excludes loading, network, PDF extraction, and model generation.",
+        "Lexical refusal is not a calibrated answerability or semantic relevance assessment."
+      ]
+    },
+    {
+      "evaluation_kind": "offline_retrieval_only",
+      "mode": "overlap",
+      "split": "frozen",
+      "dataset_sha256": "8f05be271cb4a796930c92bcb4789c8354d18ee72616d8dd6f7aedbafd0073cb",
+      "corpus_sha256": "10543950e2c1666b5e8ef91e723e37af979643f837e0799b8ae1e0eebd01bb04",
+      "corpus_documents": 9,
+      "cases": 24,
+      "answerable_cases": 20,
+      "refusal_cases": 4,
+      "hit_at_5": 1,
+      "mrr_at_5": 0.975,
+      "refusal_accuracy": 1,
+      "answerability_accuracy": 1,
+      "false_refusals": 0,
+      "false_acceptances": 0,
+      "elapsed_retrieval_ms": 1.226,
+      "mean_retrieval_ms": 0.051,
+      "by_category": {
+        "api": {
+          "cases": 7,
+          "answerable_cases": 7,
+          "refusal_cases": 0,
+          "hit_at_5": 1,
+          "mrr_at_5": 1,
+          "refusal_accuracy": null,
+          "answerability_accuracy": 1,
+          "false_refusals": 0,
+          "false_acceptances": 0
+        },
+        "definition": {
+          "cases": 5,
+          "answerable_cases": 5,
+          "refusal_cases": 0,
+          "hit_at_5": 1,
+          "mrr_at_5": 0.9,
+          "refusal_accuracy": null,
+          "answerability_accuracy": 1,
+          "false_refusals": 0,
+          "false_acceptances": 0
+        },
+        "methodology": {
+          "cases": 4,
+          "answerable_cases": 4,
+          "refusal_cases": 0,
+          "hit_at_5": 1,
+          "mrr_at_5": 1,
+          "refusal_accuracy": null,
+          "answerability_accuracy": 1,
+          "false_refusals": 0,
+          "false_acceptances": 0
+        },
+        "out_of_scope": {
+          "cases": 4,
+          "answerable_cases": 0,
+          "refusal_cases": 4,
+          "hit_at_5": null,
+          "mrr_at_5": null,
+          "refusal_accuracy": 1,
+          "answerability_accuracy": 1,
+          "false_refusals": 0,
+          "false_acceptances": 0
+        },
+        "policy": {
+          "cases": 4,
+          "answerable_cases": 4,
+          "refusal_cases": 0,
+          "hit_at_5": 1,
+          "mrr_at_5": 1,
+          "refusal_accuracy": null,
+          "answerability_accuracy": 1,
+          "false_refusals": 0,
+          "false_acceptances": 0
+        }
+      },
+      "caveats": [
+        "AI-authored questions and labels; not human-reviewed or an independent test set.",
+        "Small synthetic corpus and obvious off-topic negatives inflate apparent performance.",
+        "Frozen means a checked-in split, not an unseen test for the authoring model.",
+        "Retrieval only: no evidence of live LLM faithfulness, numerical accuracy, or agent quality.",
+        "Latency excludes loading, network, PDF extraction, and model generation.",
+        "Lexical refusal is not a calibrated answerability or semantic relevance assessment."
+      ]
+    },
+    {
+      "evaluation_kind": "offline_retrieval_only",
+      "mode": "bm25",
+      "split": "frozen",
+      "dataset_sha256": "8f05be271cb4a796930c92bcb4789c8354d18ee72616d8dd6f7aedbafd0073cb",
+      "corpus_sha256": "10543950e2c1666b5e8ef91e723e37af979643f837e0799b8ae1e0eebd01bb04",
+      "corpus_documents": 9,
+      "cases": 24,
+      "answerable_cases": 20,
+      "refusal_cases": 4,
+      "hit_at_5": 1,
+      "mrr_at_5": 0.975,
+      "refusal_accuracy": 1,
+      "answerability_accuracy": 1,
+      "false_refusals": 0,
+      "false_acceptances": 0,
+      "elapsed_retrieval_ms": 1.726,
+      "mean_retrieval_ms": 0.072,
+      "by_category": {
+        "api": {
+          "cases": 7,
+          "answerable_cases": 7,
+          "refusal_cases": 0,
+          "hit_at_5": 1,
+          "mrr_at_5": 1,
+          "refusal_accuracy": null,
+          "answerability_accuracy": 1,
+          "false_refusals": 0,
+          "false_acceptances": 0
+        },
+        "definition": {
+          "cases": 5,
+          "answerable_cases": 5,
+          "refusal_cases": 0,
+          "hit_at_5": 1,
+          "mrr_at_5": 0.9,
+          "refusal_accuracy": null,
+          "answerability_accuracy": 1,
+          "false_refusals": 0,
+          "false_acceptances": 0
+        },
+        "methodology": {
+          "cases": 4,
+          "answerable_cases": 4,
+          "refusal_cases": 0,
+          "hit_at_5": 1,
+          "mrr_at_5": 1,
+          "refusal_accuracy": null,
+          "answerability_accuracy": 1,
+          "false_refusals": 0,
+          "false_acceptances": 0
+        },
+        "out_of_scope": {
+          "cases": 4,
+          "answerable_cases": 0,
+          "refusal_cases": 4,
+          "hit_at_5": null,
+          "mrr_at_5": null,
+          "refusal_accuracy": 1,
+          "answerability_accuracy": 1,
+          "false_refusals": 0,
+          "false_acceptances": 0
+        },
+        "policy": {
+          "cases": 4,
+          "answerable_cases": 4,
+          "refusal_cases": 0,
+          "hit_at_5": 1,
+          "mrr_at_5": 1,
+          "refusal_accuracy": null,
+          "answerability_accuracy": 1,
+          "false_refusals": 0,
+          "false_acceptances": 0
+        }
+      },
+      "caveats": [
+        "AI-authored questions and labels; not human-reviewed or an independent test set.",
+        "Small synthetic corpus and obvious off-topic negatives inflate apparent performance.",
+        "Frozen means a checked-in split, not an unseen test for the authoring model.",
+        "Retrieval only: no evidence of live LLM faithfulness, numerical accuracy, or agent quality.",
+        "Latency excludes loading, network, PDF extraction, and model generation.",
+        "Lexical refusal is not a calibrated answerability or semantic relevance assessment."
+      ]
+    }
+  ]
+}
