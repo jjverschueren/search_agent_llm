@@ -1,0 +1,93 @@
+[
+  {
+    "variable": "es_pharma_prod_index",
+    "label": "Pharmaceutical manufacturing production index",
+    "source": "eurostat",
+    "code": "sts_inpr_a",
+    "status": "accepted",
+    "identity": "match",
+    "identity_reason": "Exact match: Eurostat industrial production index for NACE C21 (pharmaceuticals), base year 2021=100.",
+    "refetch": "pass",
+    "refetch_detail": "DEU 2023: stored 101.6, refetched 101.6; DEU 2022: stored 104.8, refetched 104.8; EU27 2018: stored 74.1, refetched 74.1",
+    "anomalies": "DEU: warn: unusual change at 2018 (robust z=+4.8) | DEU: high: unusual change at 2019 (robust z=-7.8)",
+    "message": "Exact match for annual industrial production index (volume) for NACE Rev. 2 C21 (Manufacture of basic pharmaceutical products and pharmaceutical preparations) with base year 2021=100."
+  },
+  {
+    "variable": "fred_us_pharma_prod",
+    "label": "US pharmaceutical industrial production",
+    "source": "fred",
+    "code": "IPG3254S",
+    "status": "accepted",
+    "identity": "match",
+    "identity_reason": "Exact match on concept and geography (US NAICS 3254 pharmaceutical production index); base year is 2022=100 instead of 2017=100, which is the same unit family.",
+    "refetch": "pass",
+    "refetch_detail": "USA 2017-07: stored 98.561, refetched 98.561; USA 2023-07: stored 102.822, refetched 102.822; USA 2010-01: stored 116.336, refetched 116.336",
+    "anomalies": "USA: warn: unusual change at 2020-04 (robust z=-5.2)",
+    "message": "Exact match for US pharmaceutical and medicine manufacturing industrial production index (NAICS 3254), monthly seasonally adjusted series covering 1972-01-01 to 2026-10-01."
+  },
+  {
+    "variable": "wb_pop_65_plus",
+    "label": "Population aged 65 and over",
+    "source": "worldbank",
+    "code": "SP.POP.65UP.TO",
+    "status": "accepted",
+    "identity": "match",
+    "identity_reason": "Exact match: World Bank total population aged 65 and above in persons.",
+    "refetch": "pass",
+    "refetch_detail": "USA 2022: stored 5.65109e+07, refetched 5.65109e+07; USA 2020: stored 5.32909e+07, refetched 5.32909e+07; JPN 2012: stored 3.12853e+07, refetched 3.12853e+07",
+    "anomalies": "",
+    "message": "Exact match in World Development Indicators for total population aged 65 years and older in persons, annual frequency, covering ISO3 countries and WLD/EUU aggregates."
+  },
+  {
+    "variable": "wb_health_exp_gdp",
+    "label": "Current health expenditure (% of GDP)",
+    "source": "worldbank",
+    "code": "SH.XPD.CHEX.GD.ZS",
+    "status": "accepted",
+    "identity": "match",
+    "identity_reason": "Exact match: World Bank current health expenditure as a percentage of GDP.",
+    "refetch": "pass",
+    "refetch_detail": "JPN 2011: stored 10.4878, refetched 10.4878; EU27 2022: stored 10.3014, refetched 10.3014; USA 2013: stored 15.9523, refetched 15.9523",
+    "anomalies": "EU27: high: unusual change at 2020 (robust z=+13.1) | EU27: high: unusual change at 2022 (robust z=-7.2) | EU27: high: unusual change at 2024 (robust z=+7.7) | JPN: high: unusual change at 2011 (robust z=+6.2) | JPN: high: unusual change at 2023 (robust z=-7.7) | USA: high: unusual change at 2020 (robust z=+7.2) | USA: warn: unusual change at 2021 (robust z=-4.2)",
+    "message": "Exact match for current health expenditure as a percentage of GDP in World Development Indicators, annual frequency, covering ISO3 countries and EU aggregates."
+  },
+  {
+    "variable": "ct_vaccines_exports_usd",
+    "label": "Immunological products and vaccines exports",
+    "source": "comtrade",
+    "code": "3002",
+    "status": "accepted",
+    "identity": "match",
+    "identity_reason": "Exact match: UN Comtrade exports (flow X) of HS 3002 (immunological products and vaccines) in USD.",
+    "refetch": "pass",
+    "refetch_detail": "DEU 2013: stored 2.07858e+10, refetched 2.07858e+10",
+    "anomalies": "DEU: high: unusual change at 2021 (robust z=+8.0) | USA: high: unusual change at 2021 (robust z=+8.5)",
+    "message": "HS 3002 covers immunological products and vaccines; flow=X selects exports to the world and measure=primaryValue selects trade value in USD."
+  },
+  {
+    "variable": "ct_pharma_exports_usd",
+    "label": "Total pharmaceutical exports",
+    "source": "comtrade",
+    "code": "30",
+    "status": "accepted",
+    "identity": "match",
+    "identity_reason": "Exact match: UN Comtrade exports (flow X) of HS 30 (pharmaceutical products) in USD.",
+    "refetch": "pass",
+    "refetch_detail": "DEU 2012: stored 7.03878e+10, refetched 7.03878e+10",
+    "anomalies": "USA: warn: unusual change at 2021 (robust z=+5.4)",
+    "message": "HS 2-digit code 30 covers all pharmaceutical products; flow=X selects exports to the World and measure=primaryValue selects trade value in USD."
+  },
+  {
+    "variable": "imf_real_gdp_growth",
+    "label": "Real GDP growth",
+    "source": "imf",
+    "code": "NGDP_RPCH",
+    "status": "accepted",
+    "identity": "match",
+    "identity_reason": "Exact match: IMF annual percent change in real GDP.",
+    "refetch": "pass",
+    "refetch_detail": "WLD 2019: stored 3, refetched 3; WLD 2015: stored 3.5, refetched 3.5; CHN 2013: stored 7.8, refetched 7.8",
+    "anomalies": "CHN: warn: unusual change at 2020 (robust z=-5.8) | CHN: high: unusual change at 2021 (robust z=+11.2) | CHN: high: unusual change at 2022 (robust z=-8.7) | CHN: warn: unusual change at 2023 (robust z=+4.5) | USA: high: unusual change at 2020 (robust z=-7.4) | USA: high: unusual change at 2021 (robust z=+12.2) | USA: high: unusual change at 2022 (robust z=-6.2) | WLD: high: unusual change at 2020 (robust z=-8.1) | WLD: high: unusual change at 2021 (robust z=+14.5) | WLD: warn: unusual change at 2022 (robust z=-3.9)",
+    "message": "Exact match for IMF World Economic Outlook annual real GDP growth (including forecasts) in annual percent change."
+  }
+]

@@ -1,0 +1,926 @@
+{
+ "id": "20261208-001308-global-healthcare-and-pharmaceut-896e",
+ "title": "Global Healthcare and Pharmaceuticals Demand Panel",
+ "request": "I'm building a demand model for global healthcare and pharmaceuticals. Build an annual panel for 2010-2024 with: the pharmaceutical manufacturing production index for the EU27 and Germany; US pharmaceutical industrial production; population aged 65 and over for the world, Japan, the USA and the EU; current health expenditure as % of GDP for Japan, the USA and the EU; immunological products and vaccines exports in USD (HS 3002) for Germany and the USA; total pharmaceutical exports in USD (HS 30) for Switzerland, Germany and the USA; and real GDP growth for the world, China and the USA including IMF forecasts.",
+ "created_at": "2026-12-08T00:13:08+00:00",
+ "status": "completed",
+ "example": false,
+ "plan": {
+  "title": "Global Healthcare and Pharmaceuticals Demand Panel",
+  "summary": "Annual panel (2010-2024) covering pharmaceutical production, demographics, health expenditure, pharmaceutical trade, and macroeconomic growth.",
+  "start_year": 2010,
+  "end_year": 2024,
+  "frequency": "annual",
+  "variables": [
+   {
+    "slug": "es_pharma_prod_index",
+    "label": "Pharmaceutical manufacturing production index",
+    "description": "Industrial production index for manufacturing of basic pharmaceutical products and preparations (NACE C21)",
+    "source": "eurostat",
+    "geos": [
+     "EU27",
+     "DEU"
+    ],
+    "search_hint": "sts_inpr_a NACE_R2 C21",
+    "unit_hint": "index 2021=100",
+    "aggregation": "mean",
+    "status": "active",
+    "notes": "Eurostat industrial production index for NACE C21."
+   },
+   {
+    "slug": "fred_us_pharma_prod",
+    "label": "US pharmaceutical industrial production",
+    "description": "Industrial production index for pharmaceutical and medicine manufacturing in the United States (NAICS 3254)",
+    "source": "fred",
+    "geos": [
+     "USA"
+    ],
+    "search_hint": "IPG3254S",
+    "unit_hint": "index 2017=100",
+    "aggregation": "mean",
+    "status": "active",
+    "notes": "FRED monthly series aggregated to annual mean."
+   },
+   {
+    "slug": "wb_pop_65_plus",
+    "label": "Population aged 65 and over",
+    "description": "Total population aged 65 years and above",
+    "source": "worldbank",
+    "geos": [
+     "WLD",
+     "JPN",
+     "USA",
+     "EU27"
+    ],
+    "search_hint": "SP.POP.65UP.TO",
+    "unit_hint": "persons",
+    "aggregation": "last",
+    "status": "active",
+    "notes": "World Bank WDI annual demographic stock."
+   },
+   {
+    "slug": "wb_health_exp_gdp",
+    "label": "Current health expenditure (% of GDP)",
+    "description": "Current health expenditure expressed as a percentage of gross domestic product",
+    "source": "worldbank",
+    "geos": [
+     "JPN",
+     "USA",
+     "EU27"
+    ],
+    "search_hint": "SH.XPD.CHEX.GD.ZS",
+    "unit_hint": "% of GDP",
+    "aggregation": "mean",
+    "status": "active",
+    "notes": "World Bank WDI health expenditure indicator."
+   },
+   {
+    "slug": "ct_vaccines_exports_usd",
+    "label": "Immunological products and vaccines exports",
+    "description": "Annual exports of immunological products and vaccines (HS 3002) to the world in USD",
+    "source": "comtrade",
+    "geos": [
+     "DEU",
+     "USA"
+    ],
+    "search_hint": "HS 3002 exports USD",
+    "unit_hint": "USD",
+    "aggregation": "sum",
+    "status": "active",
+    "notes": "UN Comtrade annual merchandise exports."
+   },
+   {
+    "slug": "ct_pharma_exports_usd",
+    "label": "Total pharmaceutical exports",
+    "description": "Annual exports of pharmaceutical products (HS 30) to the world in USD",
+    "source": "comtrade",
+    "geos": [
+     "CHE",
+     "DEU",
+     "USA"
+    ],
+    "search_hint": "HS 30 exports USD",
+    "unit_hint": "USD",
+    "aggregation": "sum",
+    "status": "active",
+    "notes": "UN Comtrade annual merchandise exports."
+   },
+   {
+    "slug": "imf_real_gdp_growth",
+    "label": "Real GDP growth",
+    "description": "Annual percentage change in real gross domestic product, including IMF forecasts",
+    "source": "imf",
+    "geos": [
+     "WLD",
+     "CHN",
+     "USA"
+    ],
+    "search_hint": "NGDP_RPCH",
+    "unit_hint": "%",
+    "aggregation": "mean",
+    "status": "active",
+    "notes": "IMF World Economic Outlook annual real GDP growth."
+   }
+  ]
+ },
+ "stages": [
+  {
+   "name": "scout",
+   "label": "Scout agents select series",
+   "kind": "agent",
+   "status": "done",
+   "detail": "7 of 7 variables matched to a series",
+   "started_at": "2026-12-08T00:13:08+00:00",
+   "finished_at": "2026-12-08T00:13:36+00:00"
+  },
+  {
+   "name": "download",
+   "label": "Download from sources",
+   "kind": "script",
+   "status": "done",
+   "detail": "7 series downloaded, 433 rows",
+   "started_at": "2026-12-08T00:13:36+00:00",
+   "finished_at": "2026-12-08T00:13:38+00:00"
+  },
+  {
+   "name": "qa_identity",
+   "label": "QA A: identity check",
+   "kind": "agent",
+   "status": "done",
+   "detail": "7 match, 0 partial, 0 mismatch",
+   "started_at": "2026-12-08T00:13:38+00:00",
+   "finished_at": "2026-12-08T00:13:42+00:00"
+  },
+  {
+   "name": "qa_refetch",
+   "label": "QA B: spot re-download",
+   "kind": "script",
+   "status": "done",
+   "detail": "7 of 7 series re-downloaded identically",
+   "started_at": "2026-12-08T00:13:42+00:00",
+   "finished_at": "2026-12-08T00:13:53+00:00"
+  },
+  {
+   "name": "qa_anomaly",
+   "label": "QA C: anomaly screen",
+   "kind": "script",
+   "status": "done",
+   "detail": "23 flag(s) for review; 7 series accepted",
+   "started_at": "2026-12-08T00:13:53+00:00",
+   "finished_at": "2026-12-08T00:13:53+00:00"
+  },
+  {
+   "name": "format",
+   "label": "Build panel and spreadsheet",
+   "kind": "script",
+   "status": "done",
+   "detail": "15 periods x 18 columns (annual)",
+   "started_at": "2026-12-08T00:13:53+00:00",
+   "finished_at": "2026-12-08T00:13:53+00:00"
+  },
+  {
+   "name": "report",
+   "label": "Report agent",
+   "kind": "agent",
+   "status": "done",
+   "detail": "report written",
+   "started_at": "2026-12-08T00:13:53+00:00",
+   "finished_at": "2026-12-08T00:14:01+00:00"
+  }
+ ],
+ "variables": [
+  {
+   "slug": "es_pharma_prod_index",
+   "label": "Pharmaceutical manufacturing production index",
+   "source": "eurostat",
+   "geos": [
+    "EU27",
+    "DEU"
+   ],
+   "status": "accepted",
+   "selection": {
+    "status": "found",
+    "code": "sts_inpr_a",
+    "title": "Production in industry - annual data",
+    "unit": "Index, 2021=100",
+    "options": [
+     {
+      "name": "freq",
+      "value": "A"
+     },
+     {
+      "name": "indic_bt",
+      "value": "PRD"
+     },
+     {
+      "name": "s_adj",
+      "value": "CA"
+     },
+     {
+      "name": "unit",
+      "value": "I21"
+     },
+     {
+      "name": "nace_r2",
+      "value": "C21"
+     }
+    ],
+    "reason": "Exact match for annual industrial production index (volume) for NACE Rev. 2 C21 (Manufacture of basic pharmaceutical products and pharmaceutical preparations) with base year 2021=100."
+   },
+   "searched": [],
+   "rows": 30,
+   "geos_found": [
+    "DEU",
+    "EU27"
+   ],
+   "native_frequency": "annual",
+   "qa": {
+    "identity": "match",
+    "identity_reason": "Exact match: Eurostat industrial production index for NACE C21 (pharmaceuticals), base year 2021=100.",
+    "refetch": "pass",
+    "refetch_detail": "DEU 2023: stored 101.6, refetched 101.6; DEU 2022: stored 104.8, refetched 104.8; EU27 2018: stored 74.1, refetched 74.1",
+    "anomalies": [
+     "DEU: warn: unusual change at 2018 (robust z=+4.8)",
+     "DEU: high: unusual change at 2019 (robust z=-7.8)"
+    ]
+   },
+   "message": "Exact match for annual industrial production index (volume) for NACE Rev. 2 C21 (Manufacture of basic pharmaceutical products and pharmaceutical preparations) with base year 2021=100."
+  },
+  {
+   "slug": "fred_us_pharma_prod",
+   "label": "US pharmaceutical industrial production",
+   "source": "fred",
+   "geos": [
+    "USA"
+   ],
+   "status": "accepted",
+   "selection": {
+    "status": "found",
+    "code": "IPG3254S",
+    "title": "Industrial Production: Manufacturing: Nondurable Goods: Pharmaceutical and Medicine (NAICS = 3254)",
+    "unit": "Index 2022=100",
+    "options": [],
+    "reason": "Exact match for US pharmaceutical and medicine manufacturing industrial production index (NAICS 3254), monthly seasonally adjusted series covering 1972-01-01 to 2026-10-01."
+   },
+   "searched": [
+    "IPG3254S"
+   ],
+   "rows": 180,
+   "geos_found": [
+    "USA"
+   ],
+   "native_frequency": "monthly",
+   "qa": {
+    "identity": "match",
+    "identity_reason": "Exact match on concept and geography (US NAICS 3254 pharmaceutical production index); base year is 2022=100 instead of 2017=100, which is the same unit family.",
+    "refetch": "pass",
+    "refetch_detail": "USA 2017-07: stored 98.561, refetched 98.561; USA 2023-07: stored 102.822, refetched 102.822; USA 2010-01: stored 116.336, refetched 116.336",
+    "anomalies": [
+     "USA: warn: unusual change at 2020-04 (robust z=-5.2)"
+    ]
+   },
+   "message": "Exact match for US pharmaceutical and medicine manufacturing industrial production index (NAICS 3254), monthly seasonally adjusted series covering 1972-01-01 to 2026-10-01."
+  },
+  {
+   "slug": "wb_pop_65_plus",
+   "label": "Population aged 65 and over",
+   "source": "worldbank",
+   "geos": [
+    "WLD",
+    "JPN",
+    "USA",
+    "EU27"
+   ],
+   "status": "accepted",
+   "selection": {
+    "status": "found",
+    "code": "SP.POP.65UP.TO",
+    "title": "Population ages 65 and above, total",
+    "unit": "persons",
+    "options": [],
+    "reason": "Exact match in World Development Indicators for total population aged 65 years and older in persons, annual frequency, covering ISO3 countries and WLD/EUU aggregates."
+   },
+   "searched": [
+    "SP.POP.65UP.TO",
+    "population aged 65 and above"
+   ],
+   "rows": 60,
+   "geos_found": [
+    "EU27",
+    "JPN",
+    "USA",
+    "WLD"
+   ],
+   "native_frequency": "annual",
+   "qa": {
+    "identity": "match",
+    "identity_reason": "Exact match: World Bank total population aged 65 and above in persons.",
+    "refetch": "pass",
+    "refetch_detail": "USA 2022: stored 5.65109e+07, refetched 5.65109e+07; USA 2020: stored 5.32909e+07, refetched 5.32909e+07; JPN 2012: stored 3.12853e+07, refetched 3.12853e+07",
+    "anomalies": []
+   },
+   "message": "Exact match in World Development Indicators for total population aged 65 years and older in persons, annual frequency, covering ISO3 countries and WLD/EUU aggregates."
+  },
+  {
+   "slug": "wb_health_exp_gdp",
+   "label": "Current health expenditure (% of GDP)",
+   "source": "worldbank",
+   "geos": [
+    "JPN",
+    "USA",
+    "EU27"
+   ],
+   "status": "accepted",
+   "selection": {
+    "status": "found",
+    "code": "SH.XPD.CHEX.GD.ZS",
+    "title": "Current health expenditure (% of GDP)",
+    "unit": "% of GDP",
+    "options": [],
+    "reason": "Exact match for current health expenditure as a percentage of GDP in World Development Indicators, annual frequency, covering ISO3 countries and EU aggregates."
+   },
+   "searched": [],
+   "rows": 43,
+   "geos_found": [
+    "EU27",
+    "JPN",
+    "USA"
+   ],
+   "native_frequency": "annual",
+   "qa": {
+    "identity": "match",
+    "identity_reason": "Exact match: World Bank current health expenditure as a percentage of GDP.",
+    "refetch": "pass",
+    "refetch_detail": "JPN 2011: stored 10.4878, refetched 10.4878; EU27 2022: stored 10.3014, refetched 10.3014; USA 2013: stored 15.9523, refetched 15.9523",
+    "anomalies": [
+     "EU27: high: unusual change at 2020 (robust z=+13.1)",
+     "EU27: high: unusual change at 2022 (robust z=-7.2)",
+     "EU27: high: unusual change at 2024 (robust z=+7.7)",
+     "JPN: high: unusual change at 2011 (robust z=+6.2)",
+     "JPN: high: unusual change at 2023 (robust z=-7.7)",
+     "USA: high: unusual change at 2020 (robust z=+7.2)",
+     "USA: warn: unusual change at 2021 (robust z=-4.2)"
+    ]
+   },
+   "message": "Exact match for current health expenditure as a percentage of GDP in World Development Indicators, annual frequency, covering ISO3 countries and EU aggregates."
+  },
+  {
+   "slug": "ct_vaccines_exports_usd",
+   "label": "Immunological products and vaccines exports",
+   "source": "comtrade",
+   "geos": [
+    "DEU",
+    "USA"
+   ],
+   "status": "accepted",
+   "selection": {
+    "status": "found",
+    "code": "3002",
+    "title": "3002 - Human blood; animal blood for therapeutic, prophylactic or diagnostic uses; antisera, other blood fractions, immunological products, modified or obtained by biotechnological processes; vaccines, toxins, cultures of micro-organisms (excluding yeasts) etc",
+    "unit": "USD",
+    "options": [
+     {
+      "name": "flow",
+      "value": "X"
+     },
+     {
+      "name": "measure",
+      "value": "primaryValue"
+     }
+    ],
+    "reason": "HS 3002 covers immunological products and vaccines; flow=X selects exports to the world and measure=primaryValue selects trade value in USD."
+   },
+   "searched": [
+    "3002"
+   ],
+   "rows": 30,
+   "geos_found": [
+    "DEU",
+    "USA"
+   ],
+   "native_frequency": "annual",
+   "qa": {
+    "identity": "match",
+    "identity_reason": "Exact match: UN Comtrade exports (flow X) of HS 3002 (immunological products and vaccines) in USD.",
+    "refetch": "pass",
+    "refetch_detail": "DEU 2013: stored 2.07858e+10, refetched 2.07858e+10",
+    "anomalies": [
+     "DEU: high: unusual change at 2021 (robust z=+8.0)",
+     "USA: high: unusual change at 2021 (robust z=+8.5)"
+    ]
+   },
+   "message": "HS 3002 covers immunological products and vaccines; flow=X selects exports to the world and measure=primaryValue selects trade value in USD."
+  },
+  {
+   "slug": "ct_pharma_exports_usd",
+   "label": "Total pharmaceutical exports",
+   "source": "comtrade",
+   "geos": [
+    "CHE",
+    "DEU",
+    "USA"
+   ],
+   "status": "accepted",
+   "selection": {
+    "status": "found",
+    "code": "30",
+    "title": "30 - Pharmaceutical products",
+    "unit": "USD",
+    "options": [
+     {
+      "name": "flow",
+      "value": "X"
+     },
+     {
+      "name": "measure",
+      "value": "primaryValue"
+     }
+    ],
+    "reason": "HS 2-digit code 30 covers all pharmaceutical products; flow=X selects exports to the World and measure=primaryValue selects trade value in USD."
+   },
+   "searched": [
+    "HS 30 pharmaceutical"
+   ],
+   "rows": 45,
+   "geos_found": [
+    "CHE",
+    "DEU",
+    "USA"
+   ],
+   "native_frequency": "annual",
+   "qa": {
+    "identity": "match",
+    "identity_reason": "Exact match: UN Comtrade exports (flow X) of HS 30 (pharmaceutical products) in USD.",
+    "refetch": "pass",
+    "refetch_detail": "DEU 2012: stored 7.03878e+10, refetched 7.03878e+10",
+    "anomalies": [
+     "USA: warn: unusual change at 2021 (robust z=+5.4)"
+    ]
+   },
+   "message": "HS 2-digit code 30 covers all pharmaceutical products; flow=X selects exports to the World and measure=primaryValue selects trade value in USD."
+  },
+  {
+   "slug": "imf_real_gdp_growth",
+   "label": "Real GDP growth",
+   "source": "imf",
+   "geos": [
+    "WLD",
+    "CHN",
+    "USA"
+   ],
+   "status": "accepted",
+   "selection": {
+    "status": "found",
+    "code": "NGDP_RPCH",
+    "title": "Real GDP growth",
+    "unit": "Annual percent change",
+    "options": [],
+    "reason": "Exact match for IMF World Economic Outlook annual real GDP growth (including forecasts) in annual percent change."
+   },
+   "searched": [
+    "NGDP_RPCH",
+    "real GDP growth"
+   ],
+   "rows": 45,
+   "geos_found": [
+    "CHN",
+    "USA",
+    "WLD"
+   ],
+   "native_frequency": "annual",
+   "qa": {
+    "identity": "match",
+    "identity_reason": "Exact match: IMF annual percent change in real GDP.",
+    "refetch": "pass",
+    "refetch_detail": "WLD 2019: stored 3, refetched 3; WLD 2015: stored 3.5, refetched 3.5; CHN 2013: stored 7.8, refetched 7.8",
+    "anomalies": [
+     "CHN: warn: unusual change at 2020 (robust z=-5.8)",
+     "CHN: high: unusual change at 2021 (robust z=+11.2)",
+     "CHN: high: unusual change at 2022 (robust z=-8.7)",
+     "CHN: warn: unusual change at 2023 (robust z=+4.5)",
+     "USA: high: unusual change at 2020 (robust z=-7.4)",
+     "USA: high: unusual change at 2021 (robust z=+12.2)",
+     "USA: high: unusual change at 2022 (robust z=-6.2)",
+     "WLD: high: unusual change at 2020 (robust z=-8.1)",
+     "WLD: high: unusual change at 2021 (robust z=+14.5)",
+     "WLD: warn: unusual change at 2022 (robust z=-3.9)"
+    ]
+   },
+   "message": "Exact match for IMF World Economic Outlook annual real GDP growth (including forecasts) in annual percent change."
+  }
+ ],
+ "events": [
+  {
+   "at": "2026-12-08T00:13:08+00:00",
+   "stage": "run",
+   "level": "info",
+   "message": "Run started: 7 variables, budget $1.00"
+  },
+  {
+   "at": "2026-12-08T00:13:09+00:00",
+   "stage": "scout",
+   "level": "info",
+   "message": "es_pharma_prod_index: Eurostat scout started"
+  },
+  {
+   "at": "2026-12-08T00:13:09+00:00",
+   "stage": "scout",
+   "level": "info",
+   "message": "fred_us_pharma_prod: FRED (St. Louis Fed) scout started"
+  },
+  {
+   "at": "2026-12-08T00:13:09+00:00",
+   "stage": "scout",
+   "level": "info",
+   "message": "wb_pop_65_plus: World Bank (WDI) scout started"
+  },
+  {
+   "at": "2026-12-08T00:13:09+00:00",
+   "stage": "scout",
+   "level": "info",
+   "message": "wb_health_exp_gdp: World Bank (WDI) scout started"
+  },
+  {
+   "at": "2026-12-08T00:13:12+00:00",
+   "stage": "scout",
+   "level": "info",
+   "message": "wb_pop_65_plus: searched World Bank (WDI) for 'SP.POP.65UP.TO': 11 candidates"
+  },
+  {
+   "at": "2026-12-08T00:13:12+00:00",
+   "stage": "scout",
+   "level": "info",
+   "message": "wb_health_exp_gdp: inspected SH.XPD.CHEX.GD.ZS"
+  },
+  {
+   "at": "2026-12-08T00:13:13+00:00",
+   "stage": "scout",
+   "level": "info",
+   "message": "es_pharma_prod_index: inspected sts_inpr_a"
+  },
+  {
+   "at": "2026-12-08T00:13:14+00:00",
+   "stage": "scout",
+   "level": "info",
+   "message": "wb_pop_65_plus: searched World Bank (WDI) for 'population aged 65 and above': 12 candidates"
+  },
+  {
+   "at": "2026-12-08T00:13:14+00:00",
+   "stage": "scout",
+   "level": "info",
+   "message": "wb_pop_65_plus: inspected SP.POP.65UP.TO"
+  },
+  {
+   "at": "2026-12-08T00:13:16+00:00",
+   "stage": "scout",
+   "level": "info",
+   "message": "wb_health_exp_gdp: selected SH.XPD.CHEX.GD.ZS (Current health expenditure (% of GDP))"
+  },
+  {
+   "at": "2026-12-08T00:13:16+00:00",
+   "stage": "scout",
+   "level": "info",
+   "message": "ct_vaccines_exports_usd: UN Comtrade scout started"
+  },
+  {
+   "at": "2026-12-08T00:13:17+00:00",
+   "stage": "scout",
+   "level": "info",
+   "message": "wb_pop_65_plus: selected SP.POP.65UP.TO (Population ages 65 and above, total)"
+  },
+  {
+   "at": "2026-12-08T00:13:17+00:00",
+   "stage": "scout",
+   "level": "info",
+   "message": "ct_pharma_exports_usd: UN Comtrade scout started"
+  },
+  {
+   "at": "2026-12-08T00:13:18+00:00",
+   "stage": "scout",
+   "level": "info",
+   "message": "ct_vaccines_exports_usd: searched UN Comtrade for '3002': 7 candidates"
+  },
+  {
+   "at": "2026-12-08T00:13:18+00:00",
+   "stage": "scout",
+   "level": "info",
+   "message": "es_pharma_prod_index: selected sts_inpr_a (Production in industry - annual data)"
+  },
+  {
+   "at": "2026-12-08T00:13:18+00:00",
+   "stage": "scout",
+   "level": "info",
+   "message": "imf_real_gdp_growth: IMF DataMapper (WEO) scout started"
+  },
+  {
+   "at": "2026-12-08T00:13:18+00:00",
+   "stage": "scout",
+   "level": "info",
+   "message": "ct_pharma_exports_usd: searched UN Comtrade for 'HS 30 pharmaceutical': 12 candidates"
+  },
+  {
+   "at": "2026-12-08T00:13:19+00:00",
+   "stage": "scout",
+   "level": "info",
+   "message": "imf_real_gdp_growth: searched IMF DataMapper (WEO) for 'NGDP_RPCH': 0 candidates"
+  },
+  {
+   "at": "2026-12-08T00:13:19+00:00",
+   "stage": "scout",
+   "level": "info",
+   "message": "ct_vaccines_exports_usd: inspected 3002"
+  },
+  {
+   "at": "2026-12-08T00:13:19+00:00",
+   "stage": "scout",
+   "level": "info",
+   "message": "ct_pharma_exports_usd: inspected 30"
+  },
+  {
+   "at": "2026-12-08T00:13:20+00:00",
+   "stage": "scout",
+   "level": "info",
+   "message": "imf_real_gdp_growth: searched IMF DataMapper (WEO) for 'real GDP growth': 12 candidates"
+  },
+  {
+   "at": "2026-12-08T00:13:22+00:00",
+   "stage": "scout",
+   "level": "info",
+   "message": "imf_real_gdp_growth: inspected NGDP_RPCH"
+  },
+  {
+   "at": "2026-12-08T00:13:22+00:00",
+   "stage": "scout",
+   "level": "info",
+   "message": "ct_pharma_exports_usd: selected 30 (30 - Pharmaceutical products)"
+  },
+  {
+   "at": "2026-12-08T00:13:23+00:00",
+   "stage": "scout",
+   "level": "info",
+   "message": "ct_vaccines_exports_usd: selected 3002 (3002 - Human blood; animal blood for therapeutic, prophylactic or diagnostic uses; antisera, other blood fractions, immunological products, modified or obtained by biotechnological processes; vaccines, toxins, cultures of micro-organisms (excluding yeasts) etc)"
+  },
+  {
+   "at": "2026-12-08T00:13:24+00:00",
+   "stage": "scout",
+   "level": "info",
+   "message": "imf_real_gdp_growth: selected NGDP_RPCH (Real GDP growth)"
+  },
+  {
+   "at": "2026-12-08T00:13:31+00:00",
+   "stage": "scout",
+   "level": "info",
+   "message": "fred_us_pharma_prod: searched FRED (St. Louis Fed) for 'IPG3254S': 1 candidates"
+  },
+  {
+   "at": "2026-12-08T00:13:32+00:00",
+   "stage": "scout",
+   "level": "info",
+   "message": "fred_us_pharma_prod: inspected IPG3254S"
+  },
+  {
+   "at": "2026-12-08T00:13:36+00:00",
+   "stage": "scout",
+   "level": "info",
+   "message": "fred_us_pharma_prod: selected IPG3254S (Industrial Production: Manufacturing: Nondurable Goods: Pharmaceutical and Medicine (NAICS = 3254))"
+  },
+  {
+   "at": "2026-12-08T00:13:36+00:00",
+   "stage": "download",
+   "level": "info",
+   "message": "es_pharma_prod_index: downloading sts_inpr_a from Eurostat"
+  },
+  {
+   "at": "2026-12-08T00:13:36+00:00",
+   "stage": "download",
+   "level": "info",
+   "message": "fred_us_pharma_prod: downloading IPG3254S from FRED (St. Louis Fed)"
+  },
+  {
+   "at": "2026-12-08T00:13:36+00:00",
+   "stage": "download",
+   "level": "info",
+   "message": "wb_pop_65_plus: downloading SP.POP.65UP.TO from World Bank (WDI)"
+  },
+  {
+   "at": "2026-12-08T00:13:36+00:00",
+   "stage": "download",
+   "level": "info",
+   "message": "wb_health_exp_gdp: downloading SH.XPD.CHEX.GD.ZS from World Bank (WDI)"
+  },
+  {
+   "at": "2026-12-08T00:13:36+00:00",
+   "stage": "download",
+   "level": "info",
+   "message": "ct_vaccines_exports_usd: downloading 3002 from UN Comtrade (one request per year, ~30s)"
+  },
+  {
+   "at": "2026-12-08T00:13:37+00:00",
+   "stage": "download",
+   "level": "info",
+   "message": "ct_vaccines_exports_usd: 30 rows, DEU, USA (annual)"
+  },
+  {
+   "at": "2026-12-08T00:13:37+00:00",
+   "stage": "download",
+   "level": "info",
+   "message": "ct_pharma_exports_usd: downloading 30 from UN Comtrade (one request per year, ~30s)"
+  },
+  {
+   "at": "2026-12-08T00:13:37+00:00",
+   "stage": "download",
+   "level": "info",
+   "message": "ct_pharma_exports_usd: 45 rows, CHE, DEU, USA (annual)"
+  },
+  {
+   "at": "2026-12-08T00:13:37+00:00",
+   "stage": "download",
+   "level": "info",
+   "message": "imf_real_gdp_growth: downloading NGDP_RPCH from IMF DataMapper (WEO)"
+  },
+  {
+   "at": "2026-12-08T00:13:37+00:00",
+   "stage": "download",
+   "level": "info",
+   "message": "wb_health_exp_gdp: 43 rows, EU27, JPN, USA (annual)"
+  },
+  {
+   "at": "2026-12-08T00:13:37+00:00",
+   "stage": "download",
+   "level": "info",
+   "message": "wb_pop_65_plus: 60 rows, EU27, JPN, USA, WLD (annual)"
+  },
+  {
+   "at": "2026-12-08T00:13:37+00:00",
+   "stage": "download",
+   "level": "info",
+   "message": "fred_us_pharma_prod: 180 rows, USA (monthly)"
+  },
+  {
+   "at": "2026-12-08T00:13:38+00:00",
+   "stage": "download",
+   "level": "info",
+   "message": "imf_real_gdp_growth: 45 rows, CHN, USA, WLD (annual)"
+  },
+  {
+   "at": "2026-12-08T00:13:38+00:00",
+   "stage": "download",
+   "level": "info",
+   "message": "es_pharma_prod_index: 30 rows, DEU, EU27 (annual)"
+  },
+  {
+   "at": "2026-12-08T00:13:42+00:00",
+   "stage": "qa_identity",
+   "level": "info",
+   "message": "es_pharma_prod_index: match: Exact match: Eurostat industrial production index for NACE C21 (pharmaceuticals), base year 2021=100."
+  },
+  {
+   "at": "2026-12-08T00:13:42+00:00",
+   "stage": "qa_identity",
+   "level": "info",
+   "message": "fred_us_pharma_prod: match: Exact match on concept and geography (US NAICS 3254 pharmaceutical production index); base year is 2022=100 instead of 2017=100, which is the same unit family."
+  },
+  {
+   "at": "2026-12-08T00:13:42+00:00",
+   "stage": "qa_identity",
+   "level": "info",
+   "message": "wb_pop_65_plus: match: Exact match: World Bank total population aged 65 and above in persons."
+  },
+  {
+   "at": "2026-12-08T00:13:42+00:00",
+   "stage": "qa_identity",
+   "level": "info",
+   "message": "wb_health_exp_gdp: match: Exact match: World Bank current health expenditure as a percentage of GDP."
+  },
+  {
+   "at": "2026-12-08T00:13:42+00:00",
+   "stage": "qa_identity",
+   "level": "info",
+   "message": "ct_vaccines_exports_usd: match: Exact match: UN Comtrade exports (flow X) of HS 3002 (immunological products and vaccines) in USD."
+  },
+  {
+   "at": "2026-12-08T00:13:42+00:00",
+   "stage": "qa_identity",
+   "level": "info",
+   "message": "ct_pharma_exports_usd: match: Exact match: UN Comtrade exports (flow X) of HS 30 (pharmaceutical products) in USD."
+  },
+  {
+   "at": "2026-12-08T00:13:42+00:00",
+   "stage": "qa_identity",
+   "level": "info",
+   "message": "imf_real_gdp_growth: match: Exact match: IMF annual percent change in real GDP."
+  },
+  {
+   "at": "2026-12-08T00:13:44+00:00",
+   "stage": "qa_refetch",
+   "level": "info",
+   "message": "fred_us_pharma_prod: pass (USA 2017-07: stored 98.561, refetched 98.561; USA 2023-07: stored 102.822, refetched 102.822; USA 2010-01: stored 116.336, refetched 116.336)"
+  },
+  {
+   "at": "2026-12-08T00:13:45+00:00",
+   "stage": "qa_refetch",
+   "level": "info",
+   "message": "ct_vaccines_exports_usd: pass (DEU 2013: stored 2.07858e+10, refetched 2.07858e+10)"
+  },
+  {
+   "at": "2026-12-08T00:13:45+00:00",
+   "stage": "qa_refetch",
+   "level": "info",
+   "message": "es_pharma_prod_index: pass (DEU 2023: stored 101.6, refetched 101.6; DEU 2022: stored 104.8, refetched 104.8; EU27 2018: stored 74.1, refetched 74.1)"
+  },
+  {
+   "at": "2026-12-08T00:13:46+00:00",
+   "stage": "qa_refetch",
+   "level": "info",
+   "message": "imf_real_gdp_growth: pass (WLD 2019: stored 3, refetched 3; WLD 2015: stored 3.5, refetched 3.5; CHN 2013: stored 7.8, refetched 7.8)"
+  },
+  {
+   "at": "2026-12-08T00:13:46+00:00",
+   "stage": "qa_refetch",
+   "level": "info",
+   "message": "wb_health_exp_gdp: pass (JPN 2011: stored 10.4878, refetched 10.4878; EU27 2022: stored 10.3014, refetched 10.3014; USA 2013: stored 15.9523, refetched 15.9523)"
+  },
+  {
+   "at": "2026-12-08T00:13:47+00:00",
+   "stage": "qa_refetch",
+   "level": "info",
+   "message": "wb_pop_65_plus: pass (USA 2022: stored 5.65109e+07, refetched 5.65109e+07; USA 2020: stored 5.32909e+07, refetched 5.32909e+07; JPN 2012: stored 3.12853e+07, refetched 3.12853e+07)"
+  },
+  {
+   "at": "2026-12-08T00:13:53+00:00",
+   "stage": "qa_refetch",
+   "level": "info",
+   "message": "ct_pharma_exports_usd: pass (DEU 2012: stored 7.03878e+10, refetched 7.03878e+10)"
+  },
+  {
+   "at": "2026-12-08T00:13:53+00:00",
+   "stage": "qa_anomaly",
+   "level": "warn",
+   "message": "es_pharma_prod_index: 2 flag(s): DEU: warn: unusual change at 2018 (robust z=+4.8)"
+  },
+  {
+   "at": "2026-12-08T00:13:53+00:00",
+   "stage": "qa_anomaly",
+   "level": "warn",
+   "message": "fred_us_pharma_prod: 1 flag(s): USA: warn: unusual change at 2020-04 (robust z=-5.2)"
+  },
+  {
+   "at": "2026-12-08T00:13:53+00:00",
+   "stage": "qa_anomaly",
+   "level": "warn",
+   "message": "wb_health_exp_gdp: 7 flag(s): EU27: high: unusual change at 2020 (robust z=+13.1)"
+  },
+  {
+   "at": "2026-12-08T00:13:53+00:00",
+   "stage": "qa_anomaly",
+   "level": "warn",
+   "message": "ct_vaccines_exports_usd: 2 flag(s): DEU: high: unusual change at 2021 (robust z=+8.0)"
+  },
+  {
+   "at": "2026-12-08T00:13:53+00:00",
+   "stage": "qa_anomaly",
+   "level": "warn",
+   "message": "ct_pharma_exports_usd: 1 flag(s): USA: warn: unusual change at 2021 (robust z=+5.4)"
+  },
+  {
+   "at": "2026-12-08T00:13:53+00:00",
+   "stage": "qa_anomaly",
+   "level": "warn",
+   "message": "imf_real_gdp_growth: 10 flag(s): CHN: warn: unusual change at 2020 (robust z=-5.8)"
+  },
+  {
+   "at": "2026-12-08T00:13:53+00:00",
+   "stage": "format",
+   "level": "info",
+   "message": "Panel ready: 15 rows x 18 columns"
+  },
+  {
+   "at": "2026-12-08T00:14:01+00:00",
+   "stage": "run",
+   "level": "info",
+   "message": "Run completed"
+  }
+ ],
+ "budget": {
+  "limit_usd": 1.0,
+  "spent_usd": 0.116704,
+  "estimated": true,
+  "calls": 29,
+  "prompt_tokens": 41492,
+  "completion_tokens": 3372,
+  "by_model": {
+   "gemini-4-hydrogen": 0.116704
+  }
+ },
+ "files": [
+  "panel.xlsx",
+  "panel.csv",
+  "dictionary.csv",
+  "raw_long.csv",
+  "plan.json",
+  "qa_report.json",
+  "report.md"
+ ],
+ "error": "",
+ "finished_at": "2026-12-08T00:14:01+00:00"
+}

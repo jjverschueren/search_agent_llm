@@ -1,4 +1,4 @@
-"""Tests are offline by construction, even when .env contains a real API key."""
+"""Tests are offline by construction, even when .env contains real API keys."""
 
 import httpx
 import pytest
@@ -20,10 +20,14 @@ def no_real_network(monkeypatch):
 def isolate_developer_secrets(monkeypatch):
     # Explicit test settings still work; inherited shell credentials never do.
     for name in (
+        "GEMINI_API_KEY",
+        "GEMINI_MODEL",
+        "GEMINI_FAST_MODEL",
         "OPENROUTER_API_KEY",
         "OPENROUTER_MODEL",
-        "APP_MODE",
-        "READER_TOKEN",
-        "REVIEWER_TOKEN",
+        "MODEL_PROVIDER",
+        "FRED_API_KEY",
+        "DATA_DIR",
+        "EXAMPLES_DIR",
     ):
         monkeypatch.delenv(name, raising=False)

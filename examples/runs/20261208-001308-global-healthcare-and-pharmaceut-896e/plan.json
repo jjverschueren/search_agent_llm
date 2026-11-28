@@ -1,0 +1,118 @@
+{
+  "title": "Global Healthcare and Pharmaceuticals Demand Panel",
+  "summary": "Annual panel (2010-2024) covering pharmaceutical production, demographics, health expenditure, pharmaceutical trade, and macroeconomic growth.",
+  "start_year": 2010,
+  "end_year": 2024,
+  "frequency": "annual",
+  "variables": [
+    {
+      "slug": "es_pharma_prod_index",
+      "label": "Pharmaceutical manufacturing production index",
+      "description": "Industrial production index for manufacturing of basic pharmaceutical products and preparations (NACE C21)",
+      "source": "eurostat",
+      "geos": [
+        "EU27",
+        "DEU"
+      ],
+      "search_hint": "sts_inpr_a NACE_R2 C21",
+      "unit_hint": "index 2021=100",
+      "aggregation": "mean",
+      "status": "active",
+      "notes": "Eurostat industrial production index for NACE C21."
+    },
+    {
+      "slug": "fred_us_pharma_prod",
+      "label": "US pharmaceutical industrial production",
+      "description": "Industrial production index for pharmaceutical and medicine manufacturing in the United States (NAICS 3254)",
+      "source": "fred",
+      "geos": [
+        "USA"
+      ],
+      "search_hint": "IPG3254S",
+      "unit_hint": "index 2017=100",
+      "aggregation": "mean",
+      "status": "active",
+      "notes": "FRED monthly series aggregated to annual mean."
+    },
+    {
+      "slug": "wb_pop_65_plus",
+      "label": "Population aged 65 and over",
+      "description": "Total population aged 65 years and above",
+      "source": "worldbank",
+      "geos": [
+        "WLD",
+        "JPN",
+        "USA",
+        "EU27"
+      ],
+      "search_hint": "SP.POP.65UP.TO",
+      "unit_hint": "persons",
+      "aggregation": "last",
+      "status": "active",
+      "notes": "World Bank WDI annual demographic stock."
+    },
+    {
+      "slug": "wb_health_exp_gdp",
+      "label": "Current health expenditure (% of GDP)",
+      "description": "Current health expenditure expressed as a percentage of gross domestic product",
+      "source": "worldbank",
+      "geos": [
+        "JPN",
+        "USA",
+        "EU27"
+      ],
+      "search_hint": "SH.XPD.CHEX.GD.ZS",
+      "unit_hint": "% of GDP",
+      "aggregation": "mean",
+      "status": "active",
+      "notes": "World Bank WDI health expenditure indicator."
+    },
+    {
+      "slug": "ct_vaccines_exports_usd",
+      "label": "Immunological products and vaccines exports",
+      "description": "Annual exports of immunological products and vaccines (HS 3002) to the world in USD",
+      "source": "comtrade",
+      "geos": [
+        "DEU",
+        "USA"
+      ],
+      "search_hint": "HS 3002 exports USD",
+      "unit_hint": "USD",
+      "aggregation": "sum",
+      "status": "active",
+      "notes": "UN Comtrade annual merchandise exports."
+    },
+    {
+      "slug": "ct_pharma_exports_usd",
+      "label": "Total pharmaceutical exports",
+      "description": "Annual exports of pharmaceutical products (HS 30) to the world in USD",
+      "source": "comtrade",
+      "geos": [
+        "CHE",
+        "DEU",
+        "USA"
+      ],
+      "search_hint": "HS 30 exports USD",
+      "unit_hint": "USD",
+      "aggregation": "sum",
+      "status": "active",
+      "notes": "UN Comtrade annual merchandise exports."
+    },
+    {
+      "slug": "imf_real_gdp_growth",
+      "label": "Real GDP growth",
+      "description": "Annual percentage change in real gross domestic product, including IMF forecasts",
+      "source": "imf",
+      "geos": [
+        "WLD",
+        "CHN",
+        "USA"
+      ],
+      "search_hint": "NGDP_RPCH",
+      "unit_hint": "%",
+      "aggregation": "mean",
+      "status": "active",
+      "notes": "IMF World Economic Outlook annual real GDP growth."
+    }
+  ]
+}

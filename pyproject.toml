@@ -3,9 +3,9 @@ requires = ["setuptools>=75"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "evidence-first-agent"
-version = "0.1.0"
-description = "An auditable macro research assistant with bounded tools and validated evidence."
+name = "index-search-agent"
+version = "1.0.0"
+description = "Multi-agent pipeline: describe economic data in plain English, get a validated panel dataset."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
@@ -15,17 +15,20 @@ dependencies = [
   "httpx>=0.28,<1",
   "pydantic>=2.10,<3",
   "pydantic-settings>=2.7,<3",
-  "pypdf>=5,<7",
+  "openpyxl>=3.1,<4",
 ]
 
 [project.optional-dependencies]
 dev = ["pytest>=8,<10", "pytest-asyncio>=0.25,<2", "ruff>=0.11,<1", "mypy>=1.15,<2"]
 
 [project.scripts]
-evidence-first = "evidence_first.cli:main"
+index-search = "index_search.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+index_search = ["web/*.html", "web/*.css", "web/*.js"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -43,5 +46,5 @@ ignore = ["E501"]
 [tool.mypy]
 python_version = "3.11"
 strict = true
-files = ["src/evidence_first"]
+files = ["src/index_search"]
 ignore_missing_imports = true
