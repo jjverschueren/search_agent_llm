@@ -19,5 +19,4 @@ jobs:
       - run: python -m mypy
       - run: python -m pytest
       - run: python scripts/check_secrets.py
-      - run: python -m evidence_first.cli demo
-      - run: python -m evidence_first.cli eval
+      - run: python -m index_search.cli --version

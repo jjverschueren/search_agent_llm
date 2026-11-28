@@ -1,0 +1,434 @@
+variable,period,geo,value,unit,source,code
+es_pharma_prod_index,2010,DEU,71.9,"Index, 2021=100",eurostat,sts_inpr_a
+es_pharma_prod_index,2011,DEU,75.4,"Index, 2021=100",eurostat,sts_inpr_a
+es_pharma_prod_index,2012,DEU,74.0,"Index, 2021=100",eurostat,sts_inpr_a
+es_pharma_prod_index,2013,DEU,78.1,"Index, 2021=100",eurostat,sts_inpr_a
+es_pharma_prod_index,2014,DEU,82.2,"Index, 2021=100",eurostat,sts_inpr_a
+es_pharma_prod_index,2015,DEU,85.4,"Index, 2021=100",eurostat,sts_inpr_a
+es_pharma_prod_index,2016,DEU,88.0,"Index, 2021=100",eurostat,sts_inpr_a
+es_pharma_prod_index,2017,DEU,93.0,"Index, 2021=100",eurostat,sts_inpr_a
+es_pharma_prod_index,2018,DEU,108.9,"Index, 2021=100",eurostat,sts_inpr_a
+es_pharma_prod_index,2019,DEU,91.9,"Index, 2021=100",eurostat,sts_inpr_a
+es_pharma_prod_index,2020,DEU,94.1,"Index, 2021=100",eurostat,sts_inpr_a
+es_pharma_prod_index,2021,DEU,99.6,"Index, 2021=100",eurostat,sts_inpr_a
+es_pharma_prod_index,2022,DEU,104.8,"Index, 2021=100",eurostat,sts_inpr_a
+es_pharma_prod_index,2023,DEU,101.6,"Index, 2021=100",eurostat,sts_inpr_a
+es_pharma_prod_index,2024,DEU,99.0,"Index, 2021=100",eurostat,sts_inpr_a
+es_pharma_prod_index,2010,EU27,53.3,"Index, 2021=100",eurostat,sts_inpr_a
+es_pharma_prod_index,2011,EU27,54.0,"Index, 2021=100",eurostat,sts_inpr_a
+es_pharma_prod_index,2012,EU27,53.6,"Index, 2021=100",eurostat,sts_inpr_a
+es_pharma_prod_index,2013,EU27,54.6,"Index, 2021=100",eurostat,sts_inpr_a
+es_pharma_prod_index,2014,EU27,61.2,"Index, 2021=100",eurostat,sts_inpr_a
+es_pharma_prod_index,2015,EU27,68.0,"Index, 2021=100",eurostat,sts_inpr_a
+es_pharma_prod_index,2016,EU27,71.8,"Index, 2021=100",eurostat,sts_inpr_a
+es_pharma_prod_index,2017,EU27,72.0,"Index, 2021=100",eurostat,sts_inpr_a
+es_pharma_prod_index,2018,EU27,74.1,"Index, 2021=100",eurostat,sts_inpr_a
+es_pharma_prod_index,2019,EU27,82.1,"Index, 2021=100",eurostat,sts_inpr_a
+es_pharma_prod_index,2020,EU27,88.9,"Index, 2021=100",eurostat,sts_inpr_a
+es_pharma_prod_index,2021,EU27,100.0,"Index, 2021=100",eurostat,sts_inpr_a
+es_pharma_prod_index,2022,EU27,119.0,"Index, 2021=100",eurostat,sts_inpr_a
+es_pharma_prod_index,2023,EU27,128.1,"Index, 2021=100",eurostat,sts_inpr_a
+es_pharma_prod_index,2024,EU27,132.5,"Index, 2021=100",eurostat,sts_inpr_a
+fred_us_pharma_ip,2010-01,USA,116.3358,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2010-02,USA,112.9899,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2010-03,USA,113.5621,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2010-04,USA,114.3751,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2010-05,USA,113.5865,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2010-06,USA,112.9016,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2010-07,USA,111.9116,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2010-08,USA,112.8133,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2010-09,USA,112.6842,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2010-10,USA,113.1309,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2010-11,USA,114.1522,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2010-12,USA,113.6817,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2011-01,USA,114.7475,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2011-02,USA,114.1347,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2011-03,USA,113.7059,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2011-04,USA,113.2872,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2011-05,USA,113.3649,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2011-06,USA,112.9372,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2011-07,USA,112.9387,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2011-08,USA,113.8152,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2011-09,USA,112.3523,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2011-10,USA,114.2502,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2011-11,USA,113.1423,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2011-12,USA,114.7639,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2012-01,USA,113.386,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2012-02,USA,113.9522,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2012-03,USA,113.6814,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2012-04,USA,113.5088,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2012-05,USA,111.9501,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2012-06,USA,110.0257,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2012-07,USA,109.0133,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2012-08,USA,107.7432,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2012-09,USA,106.8972,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2012-10,USA,106.319,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2012-11,USA,105.0405,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2012-12,USA,106.8934,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2013-01,USA,105.8568,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2013-02,USA,103.8989,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2013-03,USA,103.0741,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2013-04,USA,101.9023,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2013-05,USA,101.7492,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2013-06,USA,100.9556,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2013-07,USA,100.9789,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2013-08,USA,99.9278,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2013-09,USA,99.8186,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2013-10,USA,98.6173,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2013-11,USA,97.9173,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2013-12,USA,96.3948,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2014-01,USA,96.5207,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2014-02,USA,97.1916,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2014-03,USA,98.2159,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2014-04,USA,98.2739,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2014-05,USA,97.2404,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2014-06,USA,99.5815,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2014-07,USA,100.0843,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2014-08,USA,100.4108,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2014-09,USA,100.9214,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2014-10,USA,99.5916,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2014-11,USA,101.1721,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2014-12,USA,102.511,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2015-01,USA,103.8384,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2015-02,USA,103.7461,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2015-03,USA,103.3892,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2015-04,USA,102.8893,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2015-05,USA,101.9916,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2015-06,USA,103.6714,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2015-07,USA,104.3115,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2015-08,USA,103.645,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2015-09,USA,103.9628,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2015-10,USA,103.1943,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2015-11,USA,102.9976,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2015-12,USA,102.8514,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2016-01,USA,103.585,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2016-02,USA,103.0486,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2016-03,USA,102.8629,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2016-04,USA,103.5386,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2016-05,USA,103.127,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2016-06,USA,102.2986,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2016-07,USA,101.0228,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2016-08,USA,100.5688,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2016-09,USA,100.4016,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2016-10,USA,100.0428,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2016-11,USA,100.1434,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2016-12,USA,100.8724,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2017-01,USA,97.1414,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2017-02,USA,97.0162,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2017-03,USA,97.1473,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2017-04,USA,97.5712,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2017-05,USA,98.2455,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2017-06,USA,98.5395,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2017-07,USA,98.561,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2017-08,USA,98.1664,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2017-09,USA,96.9421,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2017-10,USA,96.8078,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2017-11,USA,95.4838,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2017-12,USA,96.567,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2018-01,USA,95.1426,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2018-02,USA,94.4917,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2018-03,USA,93.0307,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2018-04,USA,93.2734,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2018-05,USA,93.0265,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2018-06,USA,92.6946,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2018-07,USA,93.8615,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2018-08,USA,93.9534,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2018-09,USA,94.412,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2018-10,USA,95.799,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2018-11,USA,97.3225,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2018-12,USA,97.0216,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2019-01,USA,97.2855,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2019-02,USA,97.6867,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2019-03,USA,98.7761,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2019-04,USA,98.1086,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2019-05,USA,96.2891,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2019-06,USA,98.1958,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2019-07,USA,101.6024,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2019-08,USA,101.1018,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2019-09,USA,100.0892,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2019-10,USA,101.3616,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2019-11,USA,101.3564,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2019-12,USA,100.6791,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2020-01,USA,100.9231,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2020-02,USA,101.1212,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2020-03,USA,105.7313,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2020-04,USA,100.0771,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2020-05,USA,96.7299,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2020-06,USA,99.4764,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2020-07,USA,102.3467,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2020-08,USA,102.4369,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2020-09,USA,102.3938,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2020-10,USA,101.5041,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2020-11,USA,102.9841,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2020-12,USA,102.2961,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2021-01,USA,104.8195,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2021-02,USA,105.4496,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2021-03,USA,107.707,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2021-04,USA,108.5697,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2021-05,USA,108.4812,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2021-06,USA,109.152,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2021-07,USA,107.6447,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2021-08,USA,107.6384,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2021-09,USA,107.805,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2021-10,USA,105.5772,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2021-11,USA,104.4592,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2021-12,USA,103.8482,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2022-01,USA,102.4033,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2022-02,USA,102.0117,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2022-03,USA,101.0529,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2022-04,USA,99.5859,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2022-05,USA,100.7406,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2022-06,USA,99.9479,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2022-07,USA,98.6505,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2022-08,USA,98.0061,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2022-09,USA,97.883,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2022-10,USA,98.531,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2022-11,USA,99.4682,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2022-12,USA,101.719,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2023-01,USA,100.2973,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2023-02,USA,101.1063,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2023-03,USA,102.0796,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2023-04,USA,103.7924,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2023-05,USA,103.4304,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2023-06,USA,102.7088,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2023-07,USA,102.8218,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2023-08,USA,103.5554,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2023-09,USA,105.4313,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2023-10,USA,105.8173,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2023-11,USA,106.1622,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2023-12,USA,107.7399,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2024-01,USA,106.779,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2024-02,USA,107.7194,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2024-03,USA,106.9866,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2024-04,USA,108.0285,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2024-05,USA,108.1779,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2024-06,USA,108.6873,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2024-07,USA,110.7803,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2024-08,USA,110.5525,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2024-09,USA,110.5817,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2024-10,USA,110.7113,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2024-11,USA,110.3906,Index 2022=100,fred,IPG3254S
+fred_us_pharma_ip,2024-12,USA,110.0945,Index 2022=100,fred,IPG3254S
+wb_pop_65_plus,2010,EU27,78060409.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2011,EU27,78813068.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2012,EU27,80299508.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2013,EU27,81895741.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2014,EU27,83560012.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2015,EU27,85176130.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2016,EU27,86669283.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2017,EU27,88115116.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2018,EU27,89552604.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2019,EU27,91058141.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2020,EU27,92380094.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2021,EU27,93583845.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2022,EU27,95138136.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2023,EU27,97018830.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2024,EU27,99106448.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2010,JPN,29581642.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2011,JPN,30236006.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2012,JPN,31285286.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2013,JPN,32386404.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2014,JPN,33379643.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2015,JPN,34230176.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2016,JPN,34961185.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2017,JPN,35523999.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2018,JPN,35944852.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2019,JPN,36253471.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2020,JPN,36512376.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2021,JPN,36720387.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2022,JPN,36790059.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2023,JPN,36809376.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2024,JPN,36920821.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2010,USA,39738896.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2011,USA,40745974.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2012,USA,42047909.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2013,USA,43395278.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2014,USA,44724557.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2015,USA,46052467.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2016,USA,47403360.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2017,USA,48792463.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2018,USA,50237056.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2019,USA,51755978.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2020,USA,53290941.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2021,USA,54709418.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2022,USA,56510907.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2023,USA,58702533.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2024,USA,60958363.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2010,WLD,530684300.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2011,WLD,543069886.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2012,WLD,558684257.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2013,WLD,575584324.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2014,WLD,594043057.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2015,WLD,614515164.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2016,WLD,636064624.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2017,WLD,658993398.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2018,WLD,683127457.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2019,WLD,708171398.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2020,WLD,732912768.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2021,WLD,754562309.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2022,WLD,778023669.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2023,WLD,804797257.0,persons,worldbank,SP.POP.65UP.TO
+wb_pop_65_plus,2024,WLD,830519148.0,persons,worldbank,SP.POP.65UP.TO
+wb_health_exp_pct_gdp,2010,EU27,9.84090766528016,% of GDP,worldbank,SH.XPD.CHEX.GD.ZS
+wb_health_exp_pct_gdp,2011,EU27,9.77039206722476,% of GDP,worldbank,SH.XPD.CHEX.GD.ZS
+wb_health_exp_pct_gdp,2012,EU27,9.88290732858803,% of GDP,worldbank,SH.XPD.CHEX.GD.ZS
+wb_health_exp_pct_gdp,2013,EU27,9.92788298240445,% of GDP,worldbank,SH.XPD.CHEX.GD.ZS
+wb_health_exp_pct_gdp,2014,EU27,9.95490367936825,% of GDP,worldbank,SH.XPD.CHEX.GD.ZS
+wb_health_exp_pct_gdp,2015,EU27,9.90435202048574,% of GDP,worldbank,SH.XPD.CHEX.GD.ZS
+wb_health_exp_pct_gdp,2016,EU27,9.88833716120595,% of GDP,worldbank,SH.XPD.CHEX.GD.ZS
+wb_health_exp_pct_gdp,2017,EU27,9.85036406670765,% of GDP,worldbank,SH.XPD.CHEX.GD.ZS
+wb_health_exp_pct_gdp,2018,EU27,9.82989036363975,% of GDP,worldbank,SH.XPD.CHEX.GD.ZS
+wb_health_exp_pct_gdp,2019,EU27,9.8723711185958,% of GDP,worldbank,SH.XPD.CHEX.GD.ZS
+wb_health_exp_pct_gdp,2020,EU27,10.7994106667147,% of GDP,worldbank,SH.XPD.CHEX.GD.ZS
+wb_health_exp_pct_gdp,2021,EU27,10.8123235004203,% of GDP,worldbank,SH.XPD.CHEX.GD.ZS
+wb_health_exp_pct_gdp,2022,EU27,10.3013535917408,% of GDP,worldbank,SH.XPD.CHEX.GD.ZS
+wb_health_exp_pct_gdp,2023,EU27,9.99899300228438,% of GDP,worldbank,SH.XPD.CHEX.GD.ZS
+wb_health_exp_pct_gdp,2024,EU27,10.5422385397464,% of GDP,worldbank,SH.XPD.CHEX.GD.ZS
+wb_health_exp_pct_gdp,2010,JPN,9.0630064,% of GDP,worldbank,SH.XPD.CHEX.GD.ZS
+wb_health_exp_pct_gdp,2011,JPN,10.48780155,% of GDP,worldbank,SH.XPD.CHEX.GD.ZS
+wb_health_exp_pct_gdp,2012,JPN,10.67169094,% of GDP,worldbank,SH.XPD.CHEX.GD.ZS
+wb_health_exp_pct_gdp,2013,JPN,10.67438698,% of GDP,worldbank,SH.XPD.CHEX.GD.ZS
+wb_health_exp_pct_gdp,2014,JPN,10.7290144,% of GDP,worldbank,SH.XPD.CHEX.GD.ZS
+wb_health_exp_pct_gdp,2015,JPN,10.74969959,% of GDP,worldbank,SH.XPD.CHEX.GD.ZS
+wb_health_exp_pct_gdp,2016,JPN,10.65891552,% of GDP,worldbank,SH.XPD.CHEX.GD.ZS
+wb_health_exp_pct_gdp,2017,JPN,10.65627098,% of GDP,worldbank,SH.XPD.CHEX.GD.ZS
+wb_health_exp_pct_gdp,2018,JPN,10.73988247,% of GDP,worldbank,SH.XPD.CHEX.GD.ZS
+wb_health_exp_pct_gdp,2019,JPN,10.96998405,% of GDP,worldbank,SH.XPD.CHEX.GD.ZS
+wb_health_exp_pct_gdp,2020,JPN,11.44974613,% of GDP,worldbank,SH.XPD.CHEX.GD.ZS
+wb_health_exp_pct_gdp,2021,JPN,12.08108234,% of GDP,worldbank,SH.XPD.CHEX.GD.ZS
+wb_health_exp_pct_gdp,2022,JPN,12.32275677,% of GDP,worldbank,SH.XPD.CHEX.GD.ZS
+wb_health_exp_pct_gdp,2023,JPN,10.73979473,% of GDP,worldbank,SH.XPD.CHEX.GD.ZS
+wb_health_exp_pct_gdp,2010,USA,16.19722366,% of GDP,worldbank,SH.XPD.CHEX.GD.ZS
+wb_health_exp_pct_gdp,2011,USA,16.14000511,% of GDP,worldbank,SH.XPD.CHEX.GD.ZS
+wb_health_exp_pct_gdp,2012,USA,16.11975479,% of GDP,worldbank,SH.XPD.CHEX.GD.ZS
+wb_health_exp_pct_gdp,2013,USA,15.95227051,% of GDP,worldbank,SH.XPD.CHEX.GD.ZS
+wb_health_exp_pct_gdp,2014,USA,16.1415844,% of GDP,worldbank,SH.XPD.CHEX.GD.ZS
+wb_health_exp_pct_gdp,2015,USA,16.40155411,% of GDP,worldbank,SH.XPD.CHEX.GD.ZS
+wb_health_exp_pct_gdp,2016,USA,16.69203949,% of GDP,worldbank,SH.XPD.CHEX.GD.ZS
+wb_health_exp_pct_gdp,2017,USA,16.63827515,% of GDP,worldbank,SH.XPD.CHEX.GD.ZS
+wb_health_exp_pct_gdp,2018,USA,16.51312637,% of GDP,worldbank,SH.XPD.CHEX.GD.ZS
+wb_health_exp_pct_gdp,2019,USA,16.54486084,% of GDP,worldbank,SH.XPD.CHEX.GD.ZS
+wb_health_exp_pct_gdp,2020,USA,18.51597404,% of GDP,worldbank,SH.XPD.CHEX.GD.ZS
+wb_health_exp_pct_gdp,2021,USA,17.35207748,% of GDP,worldbank,SH.XPD.CHEX.GD.ZS
+wb_health_exp_pct_gdp,2022,USA,16.52875137,% of GDP,worldbank,SH.XPD.CHEX.GD.ZS
+wb_health_exp_pct_gdp,2023,USA,16.69414902,% of GDP,worldbank,SH.XPD.CHEX.GD.ZS
+ct_iodine_exports_kg,2010,CHL,15400590.0,kg,comtrade,280120
+ct_iodine_exports_kg,2011,CHL,15980741.16,kg,comtrade,280120
+ct_iodine_exports_kg,2012,CHL,16965670.18,kg,comtrade,280120
+ct_iodine_exports_kg,2013,CHL,17656858.0,kg,comtrade,280120
+ct_iodine_exports_kg,2014,CHL,18850242.0,kg,comtrade,280120
+ct_iodine_exports_kg,2015,CHL,18351332.0,kg,comtrade,280120
+ct_iodine_exports_kg,2016,CHL,18656847.0,kg,comtrade,280120
+ct_iodine_exports_kg,2017,CHL,18422831.0,kg,comtrade,280120
+ct_iodine_exports_kg,2018,CHL,18701278.0,kg,comtrade,280120
+ct_iodine_exports_kg,2019,CHL,20262141.0,kg,comtrade,280120
+ct_iodine_exports_kg,2020,CHL,19781165.0,kg,comtrade,280120
+ct_iodine_exports_kg,2021,CHL,18128570.0,kg,comtrade,280120
+ct_iodine_exports_kg,2022,CHL,21086434.0,kg,comtrade,280120
+ct_iodine_exports_kg,2023,CHL,20215022.0,kg,comtrade,280120
+ct_iodine_exports_kg,2024,CHL,22284040.0,kg,comtrade,280120
+ct_iodine_exports_kg,2010,JPN,4627783.0,kg,comtrade,280120
+ct_iodine_exports_kg,2011,JPN,4207682.0,kg,comtrade,280120
+ct_iodine_exports_kg,2012,JPN,3954471.0,kg,comtrade,280120
+ct_iodine_exports_kg,2013,JPN,3845277.0,kg,comtrade,280120
+ct_iodine_exports_kg,2014,JPN,3740402.0,kg,comtrade,280120
+ct_iodine_exports_kg,2015,JPN,4201300.0,kg,comtrade,280120
+ct_iodine_exports_kg,2016,JPN,4598201.0,kg,comtrade,280120
+ct_iodine_exports_kg,2017,JPN,4861657.072,kg,comtrade,280120
+ct_iodine_exports_kg,2018,JPN,4935023.0,kg,comtrade,280120
+ct_iodine_exports_kg,2019,JPN,5014007.0,kg,comtrade,280120
+ct_iodine_exports_kg,2020,JPN,4862345.0,kg,comtrade,280120
+ct_iodine_exports_kg,2021,JPN,5066165.0,kg,comtrade,280120
+ct_iodine_exports_kg,2022,JPN,5105793.0,kg,comtrade,280120
+ct_iodine_exports_kg,2023,JPN,4876516.0,kg,comtrade,280120
+ct_iodine_exports_kg,2024,JPN,5220756.0,kg,comtrade,280120
+ct_pharma_exports_usd,2010,CHE,45178119506.0,USD,comtrade,30
+ct_pharma_exports_usd,2011,CHE,53067557928.0,USD,comtrade,30
+ct_pharma_exports_usd,2012,CHE,54351857048.223,USD,comtrade,30
+ct_pharma_exports_usd,2013,CHE,57497771577.773,USD,comtrade,30
+ct_pharma_exports_usd,2014,CHE,62624449689.154,USD,comtrade,30
+ct_pharma_exports_usd,2015,CHE,60112481084.149,USD,comtrade,30
+ct_pharma_exports_usd,2016,CHE,67039729060.299,USD,comtrade,30
+ct_pharma_exports_usd,2017,CHE,70287099906.869,USD,comtrade,30
+ct_pharma_exports_usd,2018,CHE,75199810714.615,USD,comtrade,30
+ct_pharma_exports_usd,2019,CHE,82970419508.689,USD,comtrade,30
+ct_pharma_exports_usd,2020,CHE,88353707600.755,USD,comtrade,30
+ct_pharma_exports_usd,2021,CHE,101559378935.654,USD,comtrade,30
+ct_pharma_exports_usd,2022,CHE,98030672044.573,USD,comtrade,30
+ct_pharma_exports_usd,2023,CHE,99011024931.499,USD,comtrade,30
+ct_pharma_exports_usd,2024,CHE,109042704239.721,USD,comtrade,30
+ct_pharma_exports_usd,2010,DEU,63752869913.971,USD,comtrade,30
+ct_pharma_exports_usd,2011,DEU,69041419876.042,USD,comtrade,30
+ct_pharma_exports_usd,2012,DEU,70387758972.165,USD,comtrade,30
+ct_pharma_exports_usd,2013,DEU,74817966856.395,USD,comtrade,30
+ct_pharma_exports_usd,2014,DEU,79703686463.968,USD,comtrade,30
+ct_pharma_exports_usd,2015,DEU,75777299205.11,USD,comtrade,30
+ct_pharma_exports_usd,2016,DEU,76366630559.058,USD,comtrade,30
+ct_pharma_exports_usd,2017,DEU,83365348013.502,USD,comtrade,30
+ct_pharma_exports_usd,2018,DEU,96944936152.454,USD,comtrade,30
+ct_pharma_exports_usd,2019,DEU,91162651553.801,USD,comtrade,30
+ct_pharma_exports_usd,2020,DEU,99257538612.243,USD,comtrade,30
+ct_pharma_exports_usd,2021,DEU,119270057525.239,USD,comtrade,30
+ct_pharma_exports_usd,2022,DEU,127490302513.011,USD,comtrade,30
+ct_pharma_exports_usd,2023,DEU,121301715485.669,USD,comtrade,30
+ct_pharma_exports_usd,2024,DEU,124871834553.553,USD,comtrade,30
+ct_pharma_exports_usd,2010,USA,40788229885.0,USD,comtrade,30
+ct_pharma_exports_usd,2011,USA,38341460576.0,USD,comtrade,30
+ct_pharma_exports_usd,2012,USA,40129282726.0,USD,comtrade,30
+ct_pharma_exports_usd,2013,USA,39708540935.0,USD,comtrade,30
+ct_pharma_exports_usd,2014,USA,43995519899.0,USD,comtrade,30
+ct_pharma_exports_usd,2015,USA,47293310441.0,USD,comtrade,30
+ct_pharma_exports_usd,2016,USA,46828627045.0,USD,comtrade,30
+ct_pharma_exports_usd,2017,USA,44936430945.0,USD,comtrade,30
+ct_pharma_exports_usd,2018,USA,48345552717.0,USD,comtrade,30
+ct_pharma_exports_usd,2019,USA,53561670461.0,USD,comtrade,30
+ct_pharma_exports_usd,2020,USA,53938940706.0,USD,comtrade,30
+ct_pharma_exports_usd,2021,USA,77962125336.0,USD,comtrade,30
+ct_pharma_exports_usd,2022,USA,83492754665.0,USD,comtrade,30
+ct_pharma_exports_usd,2023,USA,90308212767.0,USD,comtrade,30
+ct_pharma_exports_usd,2024,USA,94386913659.0,USD,comtrade,30
+imf_real_gdp_growth,2010,CHN,10.6,Annual percent change,imf,NGDP_RPCH
+imf_real_gdp_growth,2011,CHN,9.5,Annual percent change,imf,NGDP_RPCH
+imf_real_gdp_growth,2012,CHN,7.8,Annual percent change,imf,NGDP_RPCH
+imf_real_gdp_growth,2013,CHN,7.8,Annual percent change,imf,NGDP_RPCH
+imf_real_gdp_growth,2014,CHN,7.5,Annual percent change,imf,NGDP_RPCH
+imf_real_gdp_growth,2015,CHN,7.0,Annual percent change,imf,NGDP_RPCH
+imf_real_gdp_growth,2016,CHN,6.8,Annual percent change,imf,NGDP_RPCH
+imf_real_gdp_growth,2017,CHN,6.9,Annual percent change,imf,NGDP_RPCH
+imf_real_gdp_growth,2018,CHN,6.8,Annual percent change,imf,NGDP_RPCH
+imf_real_gdp_growth,2019,CHN,6.1,Annual percent change,imf,NGDP_RPCH
+imf_real_gdp_growth,2020,CHN,2.3,Annual percent change,imf,NGDP_RPCH
+imf_real_gdp_growth,2021,CHN,8.6,Annual percent change,imf,NGDP_RPCH
+imf_real_gdp_growth,2022,CHN,3.1,Annual percent change,imf,NGDP_RPCH
+imf_real_gdp_growth,2023,CHN,5.4,Annual percent change,imf,NGDP_RPCH
+imf_real_gdp_growth,2024,CHN,5.0,Annual percent change,imf,NGDP_RPCH
+imf_real_gdp_growth,2010,USA,2.7,Annual percent change,imf,NGDP_RPCH
+imf_real_gdp_growth,2011,USA,1.6,Annual percent change,imf,NGDP_RPCH
+imf_real_gdp_growth,2012,USA,2.3,Annual percent change,imf,NGDP_RPCH
+imf_real_gdp_growth,2013,USA,2.1,Annual percent change,imf,NGDP_RPCH
+imf_real_gdp_growth,2014,USA,2.5,Annual percent change,imf,NGDP_RPCH
+imf_real_gdp_growth,2015,USA,2.9,Annual percent change,imf,NGDP_RPCH
+imf_real_gdp_growth,2016,USA,1.8,Annual percent change,imf,NGDP_RPCH
+imf_real_gdp_growth,2017,USA,2.5,Annual percent change,imf,NGDP_RPCH
+imf_real_gdp_growth,2018,USA,3.0,Annual percent change,imf,NGDP_RPCH
+imf_real_gdp_growth,2019,USA,2.6,Annual percent change,imf,NGDP_RPCH
+imf_real_gdp_growth,2020,USA,-2.1,Annual percent change,imf,NGDP_RPCH
+imf_real_gdp_growth,2021,USA,6.3,Annual percent change,imf,NGDP_RPCH
+imf_real_gdp_growth,2022,USA,2.4,Annual percent change,imf,NGDP_RPCH
+imf_real_gdp_growth,2023,USA,2.9,Annual percent change,imf,NGDP_RPCH
+imf_real_gdp_growth,2024,USA,3.0,Annual percent change,imf,NGDP_RPCH
+imf_real_gdp_growth,2010,WLD,5.3,Annual percent change,imf,NGDP_RPCH
+imf_real_gdp_growth,2011,WLD,4.1,Annual percent change,imf,NGDP_RPCH
+imf_real_gdp_growth,2012,WLD,3.4,Annual percent change,imf,NGDP_RPCH
+imf_real_gdp_growth,2013,WLD,3.4,Annual percent change,imf,NGDP_RPCH
+imf_real_gdp_growth,2014,WLD,3.6,Annual percent change,imf,NGDP_RPCH
+imf_real_gdp_growth,2015,WLD,3.5,Annual percent change,imf,NGDP_RPCH
+imf_real_gdp_growth,2016,WLD,3.2,Annual percent change,imf,NGDP_RPCH
+imf_real_gdp_growth,2017,WLD,3.9,Annual percent change,imf,NGDP_RPCH
+imf_real_gdp_growth,2018,WLD,3.6,Annual percent change,imf,NGDP_RPCH
+imf_real_gdp_growth,2019,WLD,3.0,Annual percent change,imf,NGDP_RPCH
+imf_real_gdp_growth,2020,WLD,-2.7,Annual percent change,imf,NGDP_RPCH
+imf_real_gdp_growth,2021,WLD,6.7,Annual percent change,imf,NGDP_RPCH
+imf_real_gdp_growth,2022,WLD,3.8,Annual percent change,imf,NGDP_RPCH
+imf_real_gdp_growth,2023,WLD,3.3,Annual percent change,imf,NGDP_RPCH
+imf_real_gdp_growth,2024,WLD,3.5,Annual percent change,imf,NGDP_RPCH

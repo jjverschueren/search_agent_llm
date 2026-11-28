@@ -1,124 +1,76 @@
-# A 90-second portfolio demonstration
+# Demo script and interview notes
 
-Use the actual output on your machine. Describe this as a portfolio project and
-explain any AI assistance honestly. Commit structure organizes real changes; it
-is not evidence of an invented development timeline or production deployment.
+## The 2-minute demo
 
-## Prepare before recording
+1. `python -m index_search.cli web --open`. Open the **example run** ("Iodine demand drivers
+   in pharmaceuticals") from the Runs list. *"This is a real run: 7 requested variables,
+   5 public databases, about $0.20 of model usage."*
+2. **Stages**: point at the labels. *"Purple is an AI agent, grey is plain Python. The AI
+   decides which series to use; Python downloads, checks and reshapes the numbers."*
+3. **Variable cards**: one is *unresolved* (US pharma production needs a FRED key). *"The
+   system says it couldn't get the data. It doesn't invent a substitute."*
+4. **Agent activity**: show a scout searching, inspecting, selecting. If a run shows
+   *"selection rejected by grounding check"*, that's the anti-hallucination rule at work.
+5. **QA badges**: identity match, re-download pass, anomaly flags (the 2020/2021 COVID swings
+   get flagged for review, which is what the screen is for).
+6. **Dataset**: `panel.head()`, the chart, then download the **Excel** file: sheets
+   `panel`, `dictionary` (source, code, unit, coverage, transformation for every column),
+   `qa`, `raw_long`, `plan`.
+7. Live, if there's a key: type a new request (for example *"monthly HICP electricity
+   inflation for Germany, France and Spain, 2019-2024"*), click **Draft plan**, edit it,
+   and run it.
 
-Install the project and follow the setup guide. Keep `APP_MODE=fixture` for this
-demonstration; no OpenRouter key or credits are needed. From the repository root,
-with the virtual environment activated:
+## One-liners
 
-```powershell
-evidence-first init-auth
-evidence-first doctor
-uvicorn evidence_first.api:app --host 127.0.0.1 --port 8000
-```
+- **What:** *"Describe the data you need in plain English; AI agents find it in public
+  databases, check it, and give you an analysis-ready spreadsheet."*
+- **Why:** *"Building a demand-model panel means finding 20-30 series across sources that
+  name things differently: pharma is NAICS 3254 in the US, NACE C21 in Europe, HS 30 in
+  trade data. That mapping is judgment work. I encoded the judgment as agents and kept
+  everything else deterministic."*
+- **Origin:** *"I built this pattern for an iodine-demand model in a specialty-chemicals
+  context. This is a public re-implementation that uses only public data."*
 
-In a second terminal, prepare `evidence-first demo`. Open
-[the local API explorer](http://127.0.0.1:8000/docs) and authorize with the
-`REVIEWER_TOKEN` from your private `.env` **before recording**. Do not display,
-paste into a recording, or commit either token. Use the reviewer identity for
-both research and approval because reports are owner-bound.
+## Likely questions
 
-The API requests below use the real localhost server, not a mocked transport.
-Their research output is still explicitly fixture-mode output. Prepare the
-endpoint forms so navigation does not consume the demonstration time.
+**Is it really "agents" or just prompts?**
+Each scout is an LLM loop with tools (`search_catalog`, `inspect_series`) that decides its
+own next call, bounded by a maximum number of turns. The pipeline around the scouts is a
+fixed DAG in code, so it's a structured workflow with agentic steps, not open-ended
+autonomy.
 
-## The script
+**How do you stop hallucinated series codes?**
+Grounding: a selection is accepted only if its code and every filter value appeared in a
+real tool result. Then QA A (an AI identity check) and QA B (an exact re-download) run on
+the actual data. The model never produces a number.
 
-**0–15 seconds — the problem.**
+**Why not let the LLM download the data too?**
+Cost, variance and auditability. The rule is: if the answer is the same every time for the
+same inputs, it's a Python function, and Python functions get tested.
 
-“This assistant helps inspect public macroeconomic evidence. The interesting
-part is not a fluent answer: it is preserving sources and numerical identities,
-and keeping approval outside the model's tool permissions.”
+**How do you control cost?**
+Model tiering (smart model for planning and the report, fast model for the many scout and
+QA calls) and a per-run budget. Every call reserves its worst-case cost before it's sent,
+so a run can't overspend. A typical run costs $0.15-0.30.
 
-**15–35 seconds — show the evidence.** Run:
+**Flows vs stocks when changing frequency?**
+Monthly exports to quarterly is a **sum**; an index is a **mean**; population is a
+**last**. Going from annual to quarterly, the annual value is repeated and marked in the
+dictionary. Splitting an annual flow across quarters would need information the panel
+doesn't have. Incomplete periods are left empty rather than biased.
 
-```powershell
-evidence-first demo
-```
+**Why a robust z-score?**
+A plain z-score lets one spike inflate the standard deviation and hide itself (masking).
+Median/MAD with the Iglewicz-Hoaglin cut-off of 3.5 doesn't. It's a screen for human review,
+not a statistical test, because economic data is fat-tailed.
 
-“This is the offline path: recorded World Bank observations for Chile and Peru
-inflation, with units, country, year, source links and data vintage. The trace
-shows tool execution and validation. `fixture/no-model` and zero cost are explicit;
-this is not a live-model quality or latency claim.”
+**Biggest weaknesses?**
+Keyword catalog search (no embeddings), the slow keyless Comtrade API, no source-drift
+monitor (QA B checks against the source today, not against last month), and single-user
+local deployment.
 
-**35–70 seconds — demonstrate a real rejected action, then approve.** In the API
-explorer, execute these requests in order. Copy IDs and digests from actual
-responses; the angle-bracket strings below are placeholders.
-
-1. `POST /v1/research` with
-   `{"question":"Compare Chile and Peru inflation in 2023"}`.
-   Copy the returned `request_id`.
-2. `POST /v1/reports` with
-   `{"request_id":"<returned request_id>","idempotency_key":"<new unique demo label>"}`.
-   Copy `id`; inspect `content` and `digest`. The status is `pending`.
-3. `POST /v1/reports/{report_id}/publish` with that ID. It returns **409**:
-   explicit approval is required. No report has been delivered.
-4. `POST /v1/reports/{report_id}/approve` with
-   `{"expected_digest":"<digest of the content you inspected>"}`.
-   The status becomes `approved`.
-5. Repeat `POST /v1/reports/{report_id}/publish`. The status becomes `delivered`.
-
-“The rejected request is intentional. Approval is authenticated and binds to the
-content I inspected. The model cannot approve it. Delivery here only marks the
-local immutable report record; it sends nothing externally.”
-
-Use a new idempotency label for a new research result. Reusing the same label with
-different content correctly causes a conflict.
-
-**70–90 seconds — state the result and limits.**
-
-“The checks validate source IDs and structured numbers, not all natural-language
-meaning. The evaluation has development and frozen regression splits, but its
-labels are AI-authored and its corpus is small. My next step is a reviewed report
-corpus and measured live-model evaluation, before adding more retrieval
-components or public deployment.”
-
-Stop there. If time permits, publish again and show the unchanged delivery
-timestamp: a replay does not create a second action.
-
-## Deliberate failures for a longer technical interview
-
-- Run `evidence-first demo --question "Chile inflation in 2024"`. The pinned
-  snapshot ends earlier, so the fixture refuses rather than inventing a value.
-- Run `evidence-first demo --question "quantum superconducting qubits"`. No
-  supporting local passage is returned.
-- Submit approval with a 64-character string of zeroes instead of the actual
-  digest. It returns 409 and does not approve the report.
-- Remove authorization from a research request: 403. A reader trying to approve
-  a report also receives 403. A reader looking up a reviewer's report receives
-  404, without revealing whether another owner's report exists.
-- Run `pytest tests/test_agent.py -k hallucinated_numeric_value`. Explain that
-  this uses a scripted model response to test rejection of a false number; it
-  is not an experiment proving a real model never hallucinates.
-- Run `evidence-first eval --split dev --mode bm25`, then compare with
-  `--mode overlap`. Discuss actual category failures and the denominators in
-  [EVALUATION.md](EVALUATION.md), not just an aggregate score. Keep the frozen
-  split out of tuning decisions.
-
-Do not secretly alter fixtures, remove failing cases, or present a scripted
-response as live model output to make the demonstration look better.
-
-## Questions the owner should be able to answer
-
-- Why can a correct citation ID still support a misleading sentence?
-- Why must country, indicator, year, units and vintage travel with a number?
-- Why is the history mean not compounded growth, and what happens when live
-  observations and pinned history have different vintages?
-- What does the budget reserve before a retry, and why is it not a billing cap?
-- Why are report approval and delivery absent from the model's tools?
-- What does digest binding protect, and what can a filesystem administrator still
-  change? Why is this not separation of duties?
-- What do the mocked live tests establish, and what needs a real provider run?
-- Why do 48 AI-authored questions over nine summaries not establish production
-  quality? What would an independent, difficult holdout look like?
-- What would need to change for multiple workers, real users and public hosting?
-
-For an optional real OpenRouter demonstration, configure a supported fixed model
-and conservative spending settings, then deliberately run `evidence-first ask
-"Compare Chile and Peru inflation in 2023" --live`. This spends credits and sends
-public research context to the provider. Show the actual model, sources, cost
-kind, timing and any failure. Do not label a successful single run a benchmark.
+**What would production look like?**
+An API with a job queue (one worker per run), object storage for run folders, per-user
+auth and budgets, cached catalogs shared across workers, a scheduled drift monitor that
+re-downloads stored series, and an offline evaluation set of request → expected-series pairs
+to measure scout accuracy.

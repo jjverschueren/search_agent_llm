@@ -1,0 +1,118 @@
+{
+  "title": "Iodine in Pharmaceuticals Demand Model (2010-2024)",
+  "summary": "Annual panel for 2010-2024 covering pharmaceutical production, demographics, health expenditure, iodine and pharmaceutical trade, and real GDP growth with IMF forecasts.",
+  "start_year": 2010,
+  "end_year": 2024,
+  "frequency": "annual",
+  "variables": [
+    {
+      "slug": "es_pharma_prod_index",
+      "label": "EU27 and Germany Pharmaceutical Production Index",
+      "description": "Industrial production index for manufacture of basic pharmaceutical products and pharmaceutical preparations (NACE C21).",
+      "source": "eurostat",
+      "geos": [
+        "EU27",
+        "DEU"
+      ],
+      "search_hint": "sts_inpr_a NACE C21 pharmaceuticals production index",
+      "unit_hint": "index 2021=100",
+      "aggregation": "mean",
+      "status": "active",
+      "notes": "Eurostat covers EU27 and Germany industrial production by NACE C21."
+    },
+    {
+      "slug": "fred_us_pharma_ip",
+      "label": "US Pharmaceutical Industrial Production",
+      "description": "US industrial production index for pharmaceutical and medicine manufacturing (NAICS 3254).",
+      "source": "fred",
+      "geos": [
+        "USA"
+      ],
+      "search_hint": "IPG3254S industrial production pharmaceutical and medicine manufacturing",
+      "unit_hint": "index 2017=100",
+      "aggregation": "mean",
+      "status": "active",
+      "notes": "FRED industrial production index for NAICS 3254 (pharmaceuticals and medicines)."
+    },
+    {
+      "slug": "wb_pop_65_plus",
+      "label": "Population Aged 65 and Over",
+      "description": "Total population aged 65 years and above.",
+      "source": "worldbank",
+      "geos": [
+        "WLD",
+        "JPN",
+        "USA",
+        "EU27"
+      ],
+      "search_hint": "SP.POP.65UP.TO",
+      "unit_hint": "persons",
+      "aggregation": "last",
+      "status": "active",
+      "notes": "World Bank WDI provides annual population aged 65+ for all requested geographies."
+    },
+    {
+      "slug": "wb_health_exp_pct_gdp",
+      "label": "Current Health Expenditure (% of GDP)",
+      "description": "Level of current health expenditure expressed as a percentage of GDP.",
+      "source": "worldbank",
+      "geos": [
+        "JPN",
+        "USA",
+        "EU27"
+      ],
+      "search_hint": "SH.XPD.CHEX.GD.ZS",
+      "unit_hint": "% of GDP",
+      "aggregation": "mean",
+      "status": "active",
+      "notes": "World Bank WDI tracks current health expenditure as a share of GDP."
+    },
+    {
+      "slug": "ct_iodine_exports_kg",
+      "label": "Iodine Exports (HS 280120)",
+      "description": "Annual exports of iodine (HS 280120) to the world in net weight.",
+      "source": "comtrade",
+      "geos": [
+        "CHL",
+        "JPN"
+      ],
+      "search_hint": "HS 280120 iodine exports net weight kg",
+      "unit_hint": "kg",
+      "aggregation": "sum",
+      "status": "active",
+      "notes": "UN Comtrade provides annual merchandise exports by HS code in kg."
+    },
+    {
+      "slug": "ct_pharma_exports_usd",
+      "label": "Pharmaceutical Exports (HS 30)",
+      "description": "Annual exports of pharmaceutical products (HS 30) to the world in trade value.",
+      "source": "comtrade",
+      "geos": [
+        "CHE",
+        "DEU",
+        "USA"
+      ],
+      "search_hint": "HS 30 pharmaceutical products exports USD",
+      "unit_hint": "USD",
+      "aggregation": "sum",
+      "status": "active",
+      "notes": "UN Comtrade provides annual merchandise exports by HS chapter 30 in USD."
+    },
+    {
+      "slug": "imf_real_gdp_growth",
+      "label": "Real GDP Growth (with IMF Forecasts)",
+      "description": "Annual percentage change in real GDP, including IMF World Economic Outlook projections.",
+      "source": "imf",
+      "geos": [
+        "WLD",
+        "CHN",
+        "USA"
+      ],
+      "search_hint": "NGDP_RPCH real GDP growth",
+      "unit_hint": "%",
+      "aggregation": "mean",
+      "status": "active",
+      "notes": "IMF DataMapper/WEO includes historical data and projections."
+    }
+  ]
+}

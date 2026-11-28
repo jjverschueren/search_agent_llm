@@ -25,7 +25,7 @@ if ($Check) {
     foreach ($arguments in @(
         @('-m','pytest'), @('-m','ruff','check','.'),
         @('-m','ruff','format','--check','.'), @('-m','mypy'),
-        @('scripts/check_secrets.py'), @('-m','evidence_first.cli','demo')
+        @('scripts/check_secrets.py')
     )) {
         & $venvPython @arguments
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

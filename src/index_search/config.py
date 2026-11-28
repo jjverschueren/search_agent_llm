@@ -1,0 +1,73 @@
+from pathlib import Path
+from typing import Literal
+
+from pydantic import Field, SecretStr, model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    # Model provider. Gemini uses Google's OpenAI-compatible endpoint.
+    model_provider: Literal["gemini", "openrouter"] = "gemini"
+    gemini_api_key: SecretStr = SecretStr("")
+    # The "smart" model plans the request and writes the report; the "fast" model
+    # runs the many scout and QA calls. Empty fast model means: reuse the smart one.
+    gemini_model: str = "gemini-4-hydrogen"
+    gemini_fast_model: str = ""
+    openrouter_api_key: SecretStr = SecretStr("")
+    openrouter_model: str = ""
+    openrouter_fast_model: str = ""
+    openrouter_base_url: str = "https://openrouter.ai/api/v1"
+
+    # Optional data-source keys. Sources without a key are disabled, not faked.
+    fred_api_key: SecretStr = SecretStr("")
+
+    # Conservative per-million-token rates used to reserve and estimate cost.
+    input_usd_per_million: float = Field(default=2.0, gt=0)
+    output_usd_per_million: float = Field(default=10.0, gt=0)
+    run_budget_usd: float = Field(default=1.0, gt=0, le=20)
+    plan_budget_usd: float = Field(default=0.10, gt=0, le=5)
+    max_output_tokens: int = Field(default=4096, ge=256, le=16384)
+    scout_max_turns: int = Field(default=5, ge=1, le=12)
+    max_variables: int = Field(default=16, ge=1, le=40)
+    request_timeout_s: float = Field(default=60, gt=0, le=180)
+    run_timeout_s: float = Field(default=900, gt=0, le=3600)
+    max_retries: int = Field(default=2, ge=0, le=4)
+    parallel_scouts: int = Field(default=4, ge=1, le=8)
+
+    data_dir: Path = Path("var")
+    examples_dir: Path = Path("examples")
+
+    @model_validator(mode="after")
+    def official_endpoint(self) -> "Settings":
+        if self.openrouter_base_url != "https://openrouter.ai/api/v1":
+            raise ValueError("Only the official OpenRouter HTTPS endpoint is supported")
+        return self
+
+    @property
+    def llm_configured(self) -> bool:
+        if self.model_provider == "gemini":
+            return bool(self.gemini_api_key.get_secret_value() and self.gemini_model)
+        return bool(self.openrouter_api_key.get_secret_value() and self.openrouter_model)
+
+    @property
+    def smart_model(self) -> str:
+        return self.gemini_model if self.model_provider == "gemini" else self.openrouter_model
+
+    @property
+    def fast_model(self) -> str:
+        fast = (
+            self.gemini_fast_model
+            if self.model_provider == "gemini"
+            else self.openrouter_fast_model
+        )
+        return fast or self.smart_model
+
+    @property
+    def runs_dir(self) -> Path:
+        return self.data_dir / "runs"
+
+    @property
+    def cache_dir(self) -> Path:
+        return self.data_dir / "cache"

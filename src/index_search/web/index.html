@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Index Search · Multi-agent data pipeline</title>
+  <link rel="stylesheet" href="/ui/app.css">
+  <script src="/ui/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">IS</span>
+      <h1>Index Search</h1>
+    </div>
+    <div class="topbar-meta">
+      <span id="engine-badge" class="badge neutral">Connecting…</span>
+      <a href="/docs" target="_blank" rel="noopener">API</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <p class="eyebrow">Multi-agent data pipeline for demand modeling</p>
+      <h2 id="hero-title">From a research question to a validated, analysis-ready dataset.</h2>
+      <p class="lead">Index Search automates the most time-consuming part of building demand and forecasting models: sourcing, reconciling and validating time series from public statistical databases. Describe the variables you need in plain English. Specialised AI agents identify the right series across the World Bank, Eurostat, UN Comtrade, the IMF and FRED, while deterministic code retrieves, verifies and harmonises every value into a documented panel.</p>
+      <div class="row">
+        <button type="button" id="example-button" class="primary">View example</button>
+        <button type="button" id="new-button">New request</button>
+      </div>
+      <ol class="how">
+        <li><span class="how-n">1</span><strong>Plan</strong><span>AI reads your request</span></li>
+        <li><span class="how-n">2</span><strong>Search</strong><span>AI agents pick the series</span></li>
+        <li><span class="how-n">3</span><strong>Check</strong><span>Every value verified 3 ways</span></li>
+        <li><span class="how-n">4</span><strong>Deliver</strong><span>Excel file + report</span></li>
+      </ol>
+    </section>
+
+    <!-- New request -->
+    <section class="card" id="request-card" aria-labelledby="request-title" hidden>
+      <h2 id="request-title">What data do you need?</h2>
+      <form id="request-form">
+        <textarea id="request" rows="3" maxlength="4000" required
+          placeholder="e.g. Monthly US and EU pharmaceutical production, 2018-2024"></textarea>
+        <div class="chips" id="examples" aria-label="Example requests"></div>
+        <div class="row between">
+          <div id="sources" class="sources-strip" aria-label="Data sources"></div>
+          <button type="submit" id="plan-button" class="primary">Draft plan</button>
+        </div>
+        <p class="hint" id="request-hint" hidden></p>
+      </form>
+      <details class="coverage" id="coverage">
+        <summary>What data can I ask for?</summary>
+        <div class="coverage-grid" id="coverage-sources"></div>
+        <div class="coverage-notes">
+          <div>
+            <h4>Places</h4>
+            <p>About 65 major economies by name or ISO code (Chile, CHL…), plus World, European Union (EU27) and Euro area.</p>
+          </div>
+          <div>
+            <h4>Not available</h4>
+            <ul>
+              <li>Company data (sales, market shares) → use country exports as a proxy.</li>
+              <li>Prices of niche products (iodine, lithium) → trade value ÷ weight gives a unit value.</li>
+              <li>Regional/city data, daily or real-time data, paid databases.</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Tips</h4>
+            <ul>
+              <li>Say the countries, years and frequency.</li>
+              <li>For trade, a product name works; an HS code is even better.</li>
+              <li>If something is missing, the plan says why and suggests a proxy.</li>
+            </ul>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <div id="error" class="banner error" role="alert" hidden></div>
+
+    <!-- Plan review -->
+    <section class="card" id="plan-card" aria-labelledby="plan-title" hidden>
+      <div class="card-head">
+        <h2 id="plan-title">Check the plan</h2>
+        <span id="plan-cost" class="badge neutral"></span>
+      </div>
+      <p class="plan-name" id="plan-name"></p>
+      <p class="hint" id="plan-summary"></p>
+      <p class="banner warn" id="plan-empty" hidden>None of the requested data can be collected from the available sources. The reason is shown under each variable; try rephrasing (for example annual instead of monthly, or a specific country). <button type="button" id="show-coverage" class="link-button">See what data is available</button></p>
+      <div class="row window">
+        <label>From <input type="number" id="start-year" min="1960" max="2035"></label>
+        <label>To <input type="number" id="end-year" min="1960" max="2035"></label>
+        <label>Frequency
+          <select id="frequency">
+            <option value="annual">annual</option>
+            <option value="quarterly">quarterly</option>
+            <option value="monthly">monthly</option>
+          </select>
+        </label>
+      </div>
+      <div class="table-wrap">
+        <table class="plan-table">
+          <thead><tr><th>Use</th><th>Variable</th><th>Source</th><th>Countries</th></tr></thead>
+          <tbody id="plan-rows"></tbody>
+        </table>
+      </div>
+      <div class="row between">
+        <p class="hint" id="run-hint"></p>
+        <button type="button" id="run-button" class="primary">Run the agents</button>
+      </div>
+    </section>
+
+    <!-- Run -->
+    <section class="card" id="run-card" aria-labelledby="run-name" hidden>
+      <div class="card-head">
+        <h2 id="run-name">Run</h2>
+        <span id="run-badge" class="badge neutral"></span>
+      </div>
+      <div class="question-box">
+        <p class="eyebrow">Question</p>
+        <p id="run-request" class="question"></p>
+      </div>
+      <div class="stats" id="run-stats"></div>
+      <p class="small" id="run-note"></p>
+
+      <h3>How the agents worked <span class="legend"><span class="dot agent"></span>AI <span class="dot script"></span>Python</span></h3>
+      <ol class="stages" id="stages"></ol>
+      <h3>Variables</h3>
+      <div class="var-grid" id="var-grid"></div>
+      <details class="log" id="log-box">
+        <summary>Agent log (<span id="log-count">0</span>)</summary>
+        <ol id="log" class="log-list"></ol>
+      </details>
+    </section>
+
+    <!-- Results -->
+    <section class="card" id="results-card" aria-labelledby="results-title" hidden>
+      <div class="card-head">
+        <h2 id="results-title">Result</h2>
+        <div class="downloads" id="downloads"></div>
+      </div>
+
+      <div class="chart-head">
+        <select id="chart-variable" aria-label="Variable to chart"></select>
+      </div>
+      <div id="chart"></div>
+
+      <p class="prompt mono">&gt;&gt;&gt; panel.head(10)</p>
+      <pre class="raw" id="panel-head"></pre>
+      <p class="small" id="panel-shape"></p>
+
+      <details class="more">
+        <summary>Report</summary>
+        <article id="report" class="report"></article>
+      </details>
+      <details class="more">
+        <summary>Columns, sources and coverage</summary>
+        <div class="table-wrap">
+          <table class="dictionary">
+            <thead><tr><th>Column</th><th>Source · code</th><th>Unit</th><th class="num">Coverage</th><th>Transformation</th></tr></thead>
+            <tbody id="dictionary"></tbody>
+          </table>
+        </div>
+      </details>
+      <details class="more">
+        <summary>Raw data from each source</summary>
+        <div id="raw-frames"></div>
+      </details>
+    </section>
+
+    <details class="card runs-box" id="runs-box">
+      <summary>Previous runs (<span id="runs-count">0</span>)</summary>
+      <ol id="runs" class="runs"></ol>
+    </details>
+  </main>
+
+  <footer>Data: World Bank · Eurostat · UN Comtrade · IMF · FRED</footer>
+</body>
+</html>

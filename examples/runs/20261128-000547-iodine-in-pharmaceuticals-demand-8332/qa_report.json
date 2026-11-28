@@ -1,0 +1,93 @@
+[
+  {
+    "variable": "es_pharma_prod_index",
+    "label": "EU27 and Germany Pharmaceutical Production Index",
+    "source": "eurostat",
+    "code": "sts_inpr_a",
+    "status": "accepted",
+    "identity": "match",
+    "identity_reason": "Exact match for NACE C21 pharmaceutical production index (2021=100) for Germany and EU27.",
+    "refetch": "pass",
+    "refetch_detail": "DEU 2010: stored 71.9, refetched 71.9; EU27 2024: stored 132.5, refetched 132.5; DEU 2017: stored 93, refetched 93",
+    "anomalies": "DEU: warn: unusual change at 2018 (robust z=+4.8) | DEU: high: unusual change at 2019 (robust z=-7.8)",
+    "message": "Eurostat dataset sts_inpr_a provides annual industrial production volume index (2021=100) for NACE Rev. 2 sector C21 (Manufacture of basic pharmaceutical products and pharmaceutical preparations)."
+  },
+  {
+    "variable": "fred_us_pharma_ip",
+    "label": "US Pharmaceutical Industrial Production",
+    "source": "fred",
+    "code": "IPG3254S",
+    "status": "accepted",
+    "identity": "match",
+    "identity_reason": "Matches US pharmaceutical and medicine manufacturing (NAICS 3254) industrial production index; base year is 2022=100 rather than 2017=100, which is the same unit family.",
+    "refetch": "pass",
+    "refetch_detail": "USA 2017-08: stored 98.1664, refetched 98.1664; USA 2014-12: stored 102.511, refetched 102.511; USA 2017-07: stored 98.561, refetched 98.561",
+    "anomalies": "USA: warn: unusual change at 2020-04 (robust z=-5.2)",
+    "message": "Exact match for US industrial production index for pharmaceutical and medicine manufacturing (NAICS 3254), monthly seasonally adjusted data covering 1972-01-01 to 2026-10-01."
+  },
+  {
+    "variable": "wb_pop_65_plus",
+    "label": "Population Aged 65 and Over",
+    "source": "worldbank",
+    "code": "SP.POP.65UP.TO",
+    "status": "accepted",
+    "identity": "match",
+    "identity_reason": "Exact match for total population aged 65 and above in persons.",
+    "refetch": "not_run",
+    "refetch_detail": "Re-download unavailable: World Bank (WDI) is unavailable (HTTP 502)",
+    "anomalies": "",
+    "message": "Exact match for total population aged 65 and above in World Development Indicators, with annual frequency and coverage for WLD, JPN, USA, and EU aggregates."
+  },
+  {
+    "variable": "wb_health_exp_pct_gdp",
+    "label": "Current Health Expenditure (% of GDP)",
+    "source": "worldbank",
+    "code": "SH.XPD.CHEX.GD.ZS",
+    "status": "accepted",
+    "identity": "match",
+    "identity_reason": "Exact match for current health expenditure as a percentage of GDP.",
+    "refetch": "not_run",
+    "refetch_detail": "Re-download unavailable: World Bank (WDI) is unavailable (HTTP 502)",
+    "anomalies": "EU27: high: unusual change at 2020 (robust z=+13.1) | EU27: high: unusual change at 2022 (robust z=-7.2) | EU27: high: unusual change at 2024 (robust z=+7.7) | JPN: high: unusual change at 2011 (robust z=+6.2) | JPN: high: unusual change at 2023 (robust z=-7.7) | USA: high: unusual change at 2020 (robust z=+7.2) | USA: warn: unusual change at 2021 (robust z=-4.2)",
+    "message": "Exact match for current health expenditure expressed as a percentage of GDP in World Bank WDI, with annual frequency and coverage of ISO3 countries and EU aggregates."
+  },
+  {
+    "variable": "ct_iodine_exports_kg",
+    "label": "Iodine Exports (HS 280120)",
+    "source": "comtrade",
+    "code": "280120",
+    "status": "accepted",
+    "identity": "match",
+    "identity_reason": "Exact match for annual exports of iodine (HS 280120) in net weight (kg).",
+    "refetch": "pass",
+    "refetch_detail": "CHL 2014: stored 1.88502e+07, refetched 1.88502e+07",
+    "anomalies": "",
+    "message": "HS 6-digit code 280120 (Iodine) with flow=X (exports to World) and measure=netWgt (net weight in kg) matches the requested annual iodine exports in kg."
+  },
+  {
+    "variable": "ct_pharma_exports_usd",
+    "label": "Pharmaceutical Exports (HS 30)",
+    "source": "comtrade",
+    "code": "30",
+    "status": "accepted",
+    "identity": "match",
+    "identity_reason": "Exact match for annual exports of pharmaceutical products (HS 30) in USD trade value.",
+    "refetch": "pass",
+    "refetch_detail": "DEU 2012: stored 7.03878e+10, refetched 7.03878e+10",
+    "anomalies": "USA: warn: unusual change at 2021 (robust z=+5.4)",
+    "message": "Exact match for annual exports of pharmaceutical products (HS 30) to the world in trade value (USD)."
+  },
+  {
+    "variable": "imf_real_gdp_growth",
+    "label": "Real GDP Growth (with IMF Forecasts)",
+    "source": "imf",
+    "code": "NGDP_RPCH",
+    "status": "accepted",
+    "identity": "match",
+    "identity_reason": "Exact match for IMF real GDP annual percent change.",
+    "refetch": "pass",
+    "refetch_detail": "USA 2010: stored 2.7, refetched 2.7; CHN 2024: stored 5, refetched 5; CHN 2012: stored 7.8, refetched 7.8",
+    "anomalies": "CHN: warn: unusual change at 2020 (robust z=-5.8) | CHN: high: unusual change at 2021 (robust z=+11.2) | CHN: high: unusual change at 2022 (robust z=-8.7) | CHN: warn: unusual change at 2023 (robust z=+4.5) | USA: high: unusual change at 2020 (robust z=-7.4) | USA: high: unusual change at 2021 (robust z=+12.2) | USA: high: unusual change at 2022 (robust z=-6.2) | WLD: high: unusual change at 2020 (robust z=-8.1) | WLD: high: unusual change at 2021 (robust z=+14.5) | WLD: warn: unusual change at 2022 (robust z=-3.9)",
+    "message": "Exact match for annual real GDP growth (annual percent change) from IMF World Economic Outlook, including historical data and forecasts."
+  }
+]

@@ -1,0 +1,19 @@
+column,label,geo,unit,source,code,aggregation,transformation,coverage_pct,first,last,qa
+es_pharma_prod_index__deu,EU27 and Germany Pharmaceutical Production Index,DEU,"Index, 2021=100",eurostat,sts_inpr_a,mean,native frequency,100.0,2010,2024,identity=match; refetch=pass; flags=2
+es_pharma_prod_index__eu27,EU27 and Germany Pharmaceutical Production Index,EU27,"Index, 2021=100",eurostat,sts_inpr_a,mean,native frequency,100.0,2010,2024,identity=match; refetch=pass; flags=2
+fred_us_pharma_ip__usa,US Pharmaceutical Industrial Production,USA,Index 2022=100,fred,IPG3254S,mean,monthly to annual by mean,100.0,2010,2024,identity=match; refetch=pass; flags=1
+wb_pop_65_plus__eu27,Population Aged 65 and Over,EU27,persons,worldbank,SP.POP.65UP.TO,last,native frequency,100.0,2010,2024,identity=match; refetch=not_run; flags=0
+wb_pop_65_plus__jpn,Population Aged 65 and Over,JPN,persons,worldbank,SP.POP.65UP.TO,last,native frequency,100.0,2010,2024,identity=match; refetch=not_run; flags=0
+wb_pop_65_plus__usa,Population Aged 65 and Over,USA,persons,worldbank,SP.POP.65UP.TO,last,native frequency,100.0,2010,2024,identity=match; refetch=not_run; flags=0
+wb_pop_65_plus__wld,Population Aged 65 and Over,WLD,persons,worldbank,SP.POP.65UP.TO,last,native frequency,100.0,2010,2024,identity=match; refetch=not_run; flags=0
+wb_health_exp_pct_gdp__eu27,Current Health Expenditure (% of GDP),EU27,% of GDP,worldbank,SH.XPD.CHEX.GD.ZS,mean,native frequency,100.0,2010,2024,identity=match; refetch=not_run; flags=7
+wb_health_exp_pct_gdp__jpn,Current Health Expenditure (% of GDP),JPN,% of GDP,worldbank,SH.XPD.CHEX.GD.ZS,mean,native frequency,93.3,2010,2023,identity=match; refetch=not_run; flags=7
+wb_health_exp_pct_gdp__usa,Current Health Expenditure (% of GDP),USA,% of GDP,worldbank,SH.XPD.CHEX.GD.ZS,mean,native frequency,93.3,2010,2023,identity=match; refetch=not_run; flags=7
+ct_iodine_exports_kg__chl,Iodine Exports (HS 280120),CHL,kg,comtrade,280120,sum,native frequency,100.0,2010,2024,identity=match; refetch=pass; flags=0
+ct_iodine_exports_kg__jpn,Iodine Exports (HS 280120),JPN,kg,comtrade,280120,sum,native frequency,100.0,2010,2024,identity=match; refetch=pass; flags=0
+ct_pharma_exports_usd__che,Pharmaceutical Exports (HS 30),CHE,USD,comtrade,30,sum,native frequency,100.0,2010,2024,identity=match; refetch=pass; flags=1
+ct_pharma_exports_usd__deu,Pharmaceutical Exports (HS 30),DEU,USD,comtrade,30,sum,native frequency,100.0,2010,2024,identity=match; refetch=pass; flags=1
+ct_pharma_exports_usd__usa,Pharmaceutical Exports (HS 30),USA,USD,comtrade,30,sum,native frequency,100.0,2010,2024,identity=match; refetch=pass; flags=1
+imf_real_gdp_growth__chn,Real GDP Growth (with IMF Forecasts),CHN,Annual percent change,imf,NGDP_RPCH,mean,native frequency,100.0,2010,2024,identity=match; refetch=pass; flags=10
+imf_real_gdp_growth__usa,Real GDP Growth (with IMF Forecasts),USA,Annual percent change,imf,NGDP_RPCH,mean,native frequency,100.0,2010,2024,identity=match; refetch=pass; flags=10
+imf_real_gdp_growth__wld,Real GDP Growth (with IMF Forecasts),WLD,Annual percent change,imf,NGDP_RPCH,mean,native frequency,100.0,2010,2024,identity=match; refetch=pass; flags=10

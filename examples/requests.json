@@ -1,0 +1,30 @@
+[
+  {
+    "title": "US vs EU pharma production (monthly)",
+    "request": "Monthly 2018-2024: US pharmaceutical industrial production index and the EU27 and Germany pharmaceutical production index."
+  },
+  {
+    "title": "IMF growth forecasts, Latin America",
+    "request": "Real GDP growth for Chile, Peru, Brazil and Mexico from 2015 to 2029, including IMF forecasts."
+  },
+  {
+    "title": "Ageing and health spending",
+    "request": "Population aged 65 and over and current health expenditure as % of GDP for Chile, Japan and the USA, 2010-2023."
+  },
+  {
+    "title": "Chile iodine exports",
+    "request": "Iodine exports in kg (HS 280120) for Chile and Japan, 2015-2024."
+  },
+  {
+    "title": "Iodine demand drivers in pharmaceuticals",
+    "request": "I'm building a demand model for iodine used in pharmaceuticals (X-ray contrast media, amiodarone, levothyroxine, antiseptics). Build an annual panel for 2010-2024 with: the pharmaceutical manufacturing production index for the EU27 and Germany; US pharmaceutical industrial production; population aged 65 and over for the world, Japan, the USA and the EU; current health expenditure as % of GDP for Japan, the USA and the EU; iodine exports in kg (HS 280120) for Chile and Japan; pharmaceutical exports in USD (HS 30) for Switzerland, Germany and the USA; and real GDP growth for the world, China and the USA including IMF forecasts."
+  },
+  {
+    "title": "Lithium supply chain",
+    "request": "Annual 2015-2024 panel on the lithium supply chain: lithium carbonate exports in kg (HS 283691) for Chile and Argentina, lithium oxide and hydroxide exports (HS 282520) for Chile and China, lithium carbonate imports for China, Korea and Japan, and real GDP growth for China, Korea and Japan with IMF forecasts to 2028."
+  },
+  {
+    "title": "European energy and industry (monthly)",
+    "request": "Monthly panel 2019-2024 for Germany, France and Spain: HICP inflation for electricity and for gas (annual rate of change), and the industrial production index for total manufacturing, seasonally and calendar adjusted."
+  }
+]

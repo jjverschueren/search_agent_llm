@@ -13,6 +13,4 @@ htmlcov/
 build/
 dist/
 var/
-data/private/
-evals/runs/
 .DS_Store
