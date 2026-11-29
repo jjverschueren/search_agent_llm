@@ -1,7 +1,8 @@
+import re
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, SecretStr, model_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -39,10 +40,53 @@ class Settings(BaseSettings):
     data_dir: Path = Path("var")
     examples_dir: Path = Path("examples")
 
+    # Public demo mode (off by default: the local tool stays loopback-only).
+    # The app then sits behind a proxy (Cloudflare Worker) that adds a shared
+    # secret header. See deploy/cloudrun/.
+    public_mode: bool = False
+    public_host: str = ""  # e.g. demo.example.com (the address visitors use)
+    proxy_secret: SecretStr = SecretStr("")
+    public_example_url: str = ""
+
+    @field_validator(
+        "gemini_api_key",
+        "openrouter_api_key",
+        "fred_api_key",
+        "proxy_secret",
+        mode="before",
+    )
+    @classmethod
+    def strip_secret(cls, value: object) -> object:
+        # Secrets pasted or piped from a shell often carry a trailing newline.
+        return value.strip() if isinstance(value, str) else value
+
     @model_validator(mode="after")
     def official_endpoint(self) -> "Settings":
         if self.openrouter_base_url != "https://openrouter.ai/api/v1":
             raise ValueError("Only the official OpenRouter HTTPS endpoint is supported")
+        return self
+
+    @model_validator(mode="after")
+    def public_demo(self) -> "Settings":
+        if not self.public_mode:
+            return self
+        # Fail closed: a public instance never starts half-configured.
+        missing = [
+            name
+            for name, value in (
+                ("PUBLIC_HOST", self.public_host),
+                ("PROXY_SECRET", self.proxy_secret.get_secret_value()),
+            )
+            if not value
+        ]
+        if missing:
+            raise ValueError(f"PUBLIC_MODE needs {', '.join(missing)}")
+        if len(self.proxy_secret.get_secret_value()) < 32:
+            raise ValueError("PROXY_SECRET must be at least 32 characters")
+        if not re.fullmatch(r"[a-z0-9.-]+", self.public_host):
+            raise ValueError("PUBLIC_HOST is a bare lowercase host name, e.g. demo.example.com")
+        if self.public_example_url and not self.public_example_url.startswith("https://"):
+            raise ValueError("PUBLIC_EXAMPLE_URL must be an https:// link")
         return self
 
     @property
