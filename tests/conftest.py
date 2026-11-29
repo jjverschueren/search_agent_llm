@@ -29,5 +29,9 @@ def isolate_developer_secrets(monkeypatch):
         "FRED_API_KEY",
         "DATA_DIR",
         "EXAMPLES_DIR",
+        "PUBLIC_MODE",
+        "PUBLIC_HOST",
+        "PROXY_SECRET",
+        "PUBLIC_EXAMPLE_URL",
     ):
         monkeypatch.delenv(name, raising=False)

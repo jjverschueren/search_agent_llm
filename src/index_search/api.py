@@ -1,6 +1,11 @@
-"""Local HTTP service and web page. Loopback-only; no sign-in by design."""
+"""HTTP service and web page.
+
+Local mode (default): loopback-only, no sign-in by design.
+Public mode (PUBLIC_MODE=true): behind a proxy with a shared secret and host check.
+"""
 
 import asyncio
+import hmac
 import json
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
@@ -20,6 +25,7 @@ from index_search.config import Settings
 from index_search.errors import AppError, NotConfigured, PermissionDenied
 from index_search.llm import Budget, ChatModel, LLMClient
 from index_search.pipeline import FILES, Pipeline, RunStore, now, read_csv
+from index_search.public import FORWARDED_HOST_HEADER, PROXY_HEADER
 from index_search.schemas import Plan, StrictModel
 from index_search.security import same_origin_loopback
 from index_search.sources import Source, build_sources
@@ -35,6 +41,7 @@ WEB_HEADERS = {
     "Cache-Control": "no-store",
 }
 MAX_ACTIVE_RUNS = 2
+DOCS_PATHS = frozenset({"/docs", "/docs/oauth2-redirect", "/redoc", "/openapi.json"})
 
 
 class PlanRequest(StrictModel):
@@ -76,6 +83,19 @@ def local_only(request: Request) -> None:
 
 
 RuntimeDep = Annotated[Runtime, Depends(get_runtime)]
+
+
+def public_origin(request: Request, settings: Settings) -> None:
+    origin = request.headers.get("origin")
+    if origin is not None and origin != f"https://{settings.public_host}":
+        raise PermissionDenied("Cross-site requests are not accepted")
+
+
+def verify_origin(request: Request, runtime: RuntimeDep) -> None:
+    if not runtime.settings.public_mode:
+        local_only(request)
+        return
+    public_origin(request, runtime.settings)
 
 
 def examples(settings: Settings) -> list[dict[str, str]]:
@@ -179,6 +199,26 @@ def create_app(
     application.mount("/ui", StaticFiles(directory=WEB_DIR), name="ui")
 
     @application.middleware("http")
+    async def public_gate(request: Request, call_next: Any) -> Any:
+        """Public mode: only the proxy (shared secret) for the configured host gets in."""
+        runtime: Runtime | None = getattr(request.app.state, "runtime", None)
+        if runtime is None or not runtime.settings.public_mode:
+            return await call_next(request)
+        s = runtime.settings
+        secret = request.headers.get(PROXY_HEADER, "").encode()
+        trusted = hmac.compare_digest(secret, s.proxy_secret.get_secret_value().encode())
+        if not trusted or request.headers.get(FORWARDED_HOST_HEADER) != s.public_host:
+            return JSONResponse(
+                status_code=403,
+                content={"error": {"code": "permission_denied", "message": "Forbidden"}},
+            )
+        if request.url.path in DOCS_PATHS:
+            return JSONResponse(
+                status_code=404, content={"error": {"code": "not_found", "message": "Not found"}}
+            )
+        return await call_next(request)
+
+    @application.middleware("http")
     async def web_headers(request: Request, call_next: Any) -> Any:
         response = await call_next(request)
         if request.url.path.startswith("/ui/"):
@@ -200,6 +240,8 @@ def create_app(
             "smart_model": s.smart_model,
             "fast_model": s.fast_model,
             "run_budget_usd": s.run_budget_usd,
+            "public": s.public_mode,
+            "example_url": s.public_example_url if s.public_mode else "",
             "sources": [
                 {
                     "name": x.name,
@@ -212,7 +254,7 @@ def create_app(
             ],
         }
 
-    api = APIRouter(prefix="/v1", dependencies=[Depends(local_only)])
+    api = APIRouter(prefix="/v1", dependencies=[Depends(verify_origin)])
 
     @api.get("/examples")
     async def list_examples(runtime: RuntimeDep) -> list[dict[str, str]]:

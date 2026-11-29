@@ -58,7 +58,7 @@ async function api(path, { method = "GET", body } = {}) {
   if (body !== undefined) headers["Content-Type"] = "application/json";
   let response;
   try {
-    response = await fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), credentials: "omit", cache: "no-store" });
+    response = await fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), credentials: "same-origin", cache: "no-store" });
   } catch {
     return { ok: false, status: 0, data: null, message: "The local server is not reachable. Start it with: python -m index_search.cli web" };
   }
@@ -222,6 +222,10 @@ async function loadHealth() {
     top.className = "badge agent";
     top.textContent = h.fast_model === h.smart_model ? `${h.provider} · ${h.smart_model}` : `${h.smart_model} + ${h.fast_model}`;
     $("run-hint").textContent = `Max cost per run: $${Number(h.run_budget_usd).toFixed(2)}`;
+    if (h.public) {
+      const docs = document.querySelector('a[href="/docs"]');
+      if (docs) docs.hidden = true;
+    }
   } else {
     top.className = "badge warn";
     top.textContent = "AI not configured";
