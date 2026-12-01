@@ -44,3 +44,10 @@ class NotFound(AppError):
 class PermissionDenied(AppError):
     code = "permission_denied"
     status_code = 403
+
+
+class AccessRequired(AppError):
+    """Public demo: no valid access-code session."""
+
+    code = "access_required"
+    status_code = 401

@@ -1,32 +1,57 @@
 """HTTP service and web page.
 
 Local mode (default): loopback-only, no sign-in by design.
-Public mode (PUBLIC_MODE=true): behind a proxy with a shared secret and host check.
+Public mode (PUBLIC_MODE=true): behind a proxy with a shared secret, access
+codes, signed sessions and per-code run scoping (see public.py).
 """
 
 import asyncio
 import hmac
+import html
 import json
+import time
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated, Any, cast
 
 import httpx
 from fastapi import APIRouter, Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import (
+    FileResponse,
+    HTMLResponse,
+    JSONResponse,
+    RedirectResponse,
+    Response,
+)
 from fastapi.staticfiles import StaticFiles
 from pydantic import Field
 
 from index_search import __version__
 from index_search.agents import make_plan, normalize_plan
 from index_search.config import Settings
-from index_search.errors import AppError, NotConfigured, PermissionDenied
+from index_search.errors import (
+    AccessRequired,
+    AppError,
+    NotConfigured,
+    NotFound,
+    PermissionDenied,
+)
 from index_search.llm import Budget, ChatModel, LLMClient
 from index_search.pipeline import FILES, Pipeline, RunStore, now, read_csv
-from index_search.public import FORWARDED_HOST_HEADER, PROXY_HEADER
-from index_search.schemas import Plan, StrictModel
+from index_search.public import (
+    COOKIE,
+    FORWARDED_HOST_HEADER,
+    PROXY_HEADER,
+    CodeBook,
+    Grant,
+    Limits,
+    read_session,
+    sign_session,
+)
+from index_search.schemas import Plan, RunState, StrictModel
 from index_search.security import same_origin_loopback
 from index_search.sources import Source, build_sources
 
@@ -53,6 +78,10 @@ class RunRequest(StrictModel):
     plan: Plan
 
 
+class AccessRequest(StrictModel):
+    code: str = Field(min_length=1, max_length=64)
+
+
 class Runtime:
     def __init__(
         self,
@@ -68,6 +97,8 @@ class Runtime:
         self.store = RunStore(settings)
         self.pipeline = Pipeline(settings, self.store, llm, sources)
         self.tasks: set[asyncio.Task[Any]] = set()
+        self.codes = CodeBook(settings)
+        self.limits = Limits(settings)
 
     def active_runs(self) -> int:
         return sum(not task.done() for task in self.tasks)
@@ -85,17 +116,48 @@ def local_only(request: Request) -> None:
 RuntimeDep = Annotated[Runtime, Depends(get_runtime)]
 
 
+@dataclass(frozen=True)
+class Caller:
+    """Who is calling: the local user (grant None) or a demo access code."""
+
+    grant: Grant | None
+
+    def can_see(self, runtime: Runtime, state: RunState) -> bool:
+        if self.grant is None or state.example:
+            return True
+        return runtime.limits.owner(state.id) == self.grant.id
+
+
 def public_origin(request: Request, settings: Settings) -> None:
     origin = request.headers.get("origin")
     if origin is not None and origin != f"https://{settings.public_host}":
         raise PermissionDenied("Cross-site requests are not accepted")
 
 
-def verify_origin(request: Request, runtime: RuntimeDep) -> None:
-    if not runtime.settings.public_mode:
+def session_grant(request: Request, runtime: Runtime) -> Grant | None:
+    s = runtime.settings
+    grant_id = read_session(
+        s.session_secret.get_secret_value(),
+        request.cookies.get(COOKIE, ""),
+        s.demo_session_days * 86400,
+        int(time.time()),
+    )
+    return runtime.codes.get(grant_id) if grant_id else None
+
+
+def get_caller(request: Request, runtime: RuntimeDep) -> Caller:
+    s = runtime.settings
+    if not s.public_mode:
         local_only(request)
-        return
-    public_origin(request, runtime.settings)
+        return Caller(grant=None)
+    public_origin(request, s)
+    grant = session_grant(request, runtime)
+    if grant is None:
+        raise AccessRequired("Enter an access code to use the live demo")
+    return Caller(grant=grant)
+
+
+CallerDep = Annotated[Caller, Depends(get_caller)]
 
 
 def examples(settings: Settings) -> list[dict[str, str]]:
@@ -193,8 +255,42 @@ def create_app(
         )
 
     @application.get("/", include_in_schema=False)
-    async def root() -> FileResponse:
+    async def root(request: Request, runtime: RuntimeDep) -> Response:
+        if runtime.settings.public_mode and session_grant(request, runtime) is None:
+            return RedirectResponse("/access", status_code=303, headers=WEB_HEADERS)
         return FileResponse(WEB_DIR / "index.html", headers=WEB_HEADERS)
+
+    @application.get("/access", include_in_schema=False)
+    async def access_page(request: Request, runtime: RuntimeDep) -> Response:
+        s = runtime.settings
+        if not s.public_mode or session_grant(request, runtime) is not None:
+            return RedirectResponse("/", status_code=303, headers=WEB_HEADERS)
+        page = (WEB_DIR / "access.html").read_text(encoding="utf-8")
+        page = page.replace("__EXAMPLE_URL__", html.escape(s.public_example_url, quote=True))
+        return HTMLResponse(page, headers=WEB_HEADERS)
+
+    @application.post("/v1/access", include_in_schema=False)
+    async def enter(body: AccessRequest, request: Request, runtime: RuntimeDep) -> JSONResponse:
+        """Exchange an access code for a signed session cookie."""
+        s = runtime.settings
+        if not s.public_mode:
+            raise NotFound("Not found")
+        if request.headers.get("origin") != f"https://{s.public_host}":
+            raise PermissionDenied("Cross-site requests are not accepted")
+        grant = runtime.codes.lookup(body.code)
+        if grant is None:
+            raise PermissionDenied("Unknown or expired access code")
+        response = JSONResponse({"label": grant.label})
+        response.set_cookie(
+            COOKIE,
+            sign_session(s.session_secret.get_secret_value(), grant.id, int(time.time())),
+            max_age=s.demo_session_days * 86400,
+            path="/",
+            secure=True,
+            httponly=True,
+            samesite="strict",
+        )
+        return response
 
     application.mount("/ui", StaticFiles(directory=WEB_DIR), name="ui")
 
@@ -254,7 +350,20 @@ def create_app(
             ],
         }
 
-    api = APIRouter(prefix="/v1", dependencies=[Depends(verify_origin)])
+    api = APIRouter(prefix="/v1", dependencies=[Depends(get_caller)])
+
+    @api.get("/me")
+    async def me(caller: CallerDep) -> dict[str, Any]:
+        if caller.grant is None:
+            return {"public": False}
+        return {
+            "public": True,
+            "label": caller.grant.label,
+            "expires": caller.grant.expires.isoformat(),
+            "runs_per_day": caller.grant.runs_per_day,
+            "max_runs": caller.grant.max_runs,
+            "plans_per_day": caller.grant.plans_per_day,
+        }
 
     @api.get("/examples")
     async def list_examples(runtime: RuntimeDep) -> list[dict[str, str]]:
@@ -275,20 +384,22 @@ def create_app(
         }
 
     @api.post("/runs", status_code=202)
-    async def start_run(body: RunRequest, runtime: RuntimeDep) -> dict[str, str]:
+    async def start_run(body: RunRequest, runtime: RuntimeDep, caller: CallerDep) -> dict[str, str]:
         if not runtime.settings.llm_configured:
             raise NotConfigured("Add GEMINI_API_KEY to .env and restart to use the AI agents")
         if runtime.active_runs() >= MAX_ACTIVE_RUNS:
             raise AppError("Two runs are already in progress; wait for one to finish")
         checked = normalize_plan(body.plan, runtime.settings, runtime.make_sources())
         state = runtime.store.create(checked, body.request)
+        if caller.grant is not None:
+            runtime.limits.own(state.id, caller.grant.id)
         task = asyncio.create_task(runtime.pipeline.run(state))
         runtime.tasks.add(task)
         task.add_done_callback(runtime.tasks.discard)
         return {"id": state.id}
 
     @api.get("/runs")
-    async def list_runs(runtime: RuntimeDep) -> list[dict[str, Any]]:
+    async def list_runs(runtime: RuntimeDep, caller: CallerDep) -> list[dict[str, Any]]:
         return [
             {
                 "id": s.id,
@@ -301,15 +412,22 @@ def create_app(
                 "spent_usd": s.budget.get("spent_usd"),
             }
             for s in runtime.store.list()
+            if caller.can_see(runtime, s)
         ]
 
     @api.get("/runs/{run_id}")
-    async def get_run(run_id: str, runtime: RuntimeDep) -> dict[str, Any]:
+    async def get_run(run_id: str, runtime: RuntimeDep, caller: CallerDep) -> dict[str, Any]:
         state = runtime.store.load(run_id)
+        if not caller.can_see(runtime, state):
+            raise NotFound("Run not found")
         return {"state": state.model_dump(), "preview": previews(runtime, run_id, state)}
 
     @api.get("/runs/{run_id}/files/{name}")
-    async def download(run_id: str, name: str, runtime: RuntimeDep) -> FileResponse:
+    async def download(
+        run_id: str, name: str, runtime: RuntimeDep, caller: CallerDep
+    ) -> FileResponse:
+        if not caller.can_see(runtime, runtime.store.load(run_id)):
+            raise NotFound("Run not found")
         path = runtime.store.file(run_id, name)
         return FileResponse(path, media_type=FILES[name], filename=f"{run_id}-{name}")
 

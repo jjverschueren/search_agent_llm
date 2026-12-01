@@ -32,6 +32,8 @@ def isolate_developer_secrets(monkeypatch):
         "PUBLIC_MODE",
         "PUBLIC_HOST",
         "PROXY_SECRET",
+        "SESSION_SECRET",
+        "ACCESS_CODES",
         "PUBLIC_EXAMPLE_URL",
     ):
         monkeypatch.delenv(name, raising=False)

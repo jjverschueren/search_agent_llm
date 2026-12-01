@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Index Search · Live demo access</title>
+  <link rel="stylesheet" href="/ui/app.css">
+  <link rel="stylesheet" href="/ui/access.css">
+  <script src="/ui/access.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">IS</span>
+      <h1>Index Search</h1>
+    </div>
+  </header>
+
+  <main>
+    <section class="card access" aria-labelledby="access-title">
+      <p class="eyebrow">Live demo</p>
+      <h2 id="access-title">Enter your access code</h2>
+      <p class="lead">This demo runs the real AI agents, and every request has a cost, so it needs an access code. If you received one with my application, enter it below.</p>
+      <form id="access-form">
+        <label for="code">Access code</label>
+        <input id="code" name="code" type="text" maxlength="64" required autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button type="submit" class="primary">Open the demo</button>
+      </form>
+      <div id="error" class="banner error" role="alert" hidden></div>
+      <p class="hint" id="example-line">No code? <a id="example-link" href="__EXAMPLE_URL__">See a recorded run of the agents</a>, with the full result and report.</p>
+    </section>
+  </main>
+
+  <footer>Data: World Bank · Eurostat · UN Comtrade · IMF · FRED</footer>
+</body>
+</html>
