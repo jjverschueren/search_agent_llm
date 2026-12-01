@@ -64,8 +64,10 @@ async function api(path, { method = "GET", body } = {}) {
   }
   let data = null;
   try { data = await response.json(); } catch { data = null; }
+  const code = data && data.error ? data.error.code : "";
+  if (response.status === 401 && code === "access_required") window.location.assign("/access");
   const message = data && data.error ? data.error.message : response.ok ? "" : `HTTP ${response.status}`;
-  return { ok: response.ok, status: response.status, data, message };
+  return { ok: response.ok, status: response.status, data, message, code };
 }
 
 function fmtNumber(text) {
@@ -222,10 +224,7 @@ async function loadHealth() {
     top.className = "badge agent";
     top.textContent = h.fast_model === h.smart_model ? `${h.provider} · ${h.smart_model}` : `${h.smart_model} + ${h.fast_model}`;
     $("run-hint").textContent = `Max cost per run: $${Number(h.run_budget_usd).toFixed(2)}`;
-    if (h.public) {
-      const docs = document.querySelector('a[href="/docs"]');
-      if (docs) docs.hidden = true;
-    }
+    if (h.public) loadQuota();
   } else {
     top.className = "badge warn";
     top.textContent = "AI not configured";
@@ -240,6 +239,17 @@ async function loadHealth() {
   ])));
   $("sources").replaceChildren(...h.sources.map((s) =>
     badge(s.enabled ? "ok" : "neutral", s.enabled ? s.label : `${s.label} (no key)`, `${s.coverage} Frequencies: ${s.frequencies.join(", ")}`)));
+}
+
+// Public demo: no API docs link, and show the active access code details.
+async function loadQuota() {
+  const docs = document.querySelector('a[href="/docs"]');
+  if (docs) docs.hidden = true;
+  const result = await api("/v1/me");
+  if (!result.ok || !result.data.public) return;
+  const q = result.data;
+  $("request-hint").textContent = `Demo access for ${q.label} · code valid until ${q.expires}.`;
+  $("request-hint").hidden = false;
 }
 
 async function loadExamples() {

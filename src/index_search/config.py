@@ -42,17 +42,26 @@ class Settings(BaseSettings):
 
     # Public demo mode (off by default: the local tool stays loopback-only).
     # The app then sits behind a proxy (Cloudflare Worker) that adds a shared
-    # secret header. See deploy/cloudrun/.
+    # secret header; visitors need an access code. See deploy/cloudrun/.
     public_mode: bool = False
     public_host: str = ""  # e.g. demo.example.com (the address visitors use)
     proxy_secret: SecretStr = SecretStr("")
+    session_secret: SecretStr = SecretStr("")
+    # JSON object {code: {label, expires, runs_per_day, max_runs, plans_per_day}}.
+    # A file <data_dir>/access_codes.json with the same shape overrides it.
+    access_codes: str = ""
     public_example_url: str = ""
+    demo_code_runs_per_day: int = Field(default=3, ge=0)
+    demo_code_max_runs: int = Field(default=10, ge=0)
+    demo_code_plans_per_day: int = Field(default=10, ge=0)
+    demo_session_days: int = Field(default=7, ge=1, le=90)
 
     @field_validator(
         "gemini_api_key",
         "openrouter_api_key",
         "fred_api_key",
         "proxy_secret",
+        "session_secret",
         mode="before",
     )
     @classmethod
@@ -76,13 +85,18 @@ class Settings(BaseSettings):
             for name, value in (
                 ("PUBLIC_HOST", self.public_host),
                 ("PROXY_SECRET", self.proxy_secret.get_secret_value()),
+                ("SESSION_SECRET", self.session_secret.get_secret_value()),
             )
             if not value
         ]
         if missing:
             raise ValueError(f"PUBLIC_MODE needs {', '.join(missing)}")
-        if len(self.proxy_secret.get_secret_value()) < 32:
-            raise ValueError("PROXY_SECRET must be at least 32 characters")
+        for name, secret in (
+            ("PROXY_SECRET", self.proxy_secret),
+            ("SESSION_SECRET", self.session_secret),
+        ):
+            if len(secret.get_secret_value()) < 32:
+                raise ValueError(f"{name} must be at least 32 characters")
         if not re.fullmatch(r"[a-z0-9.-]+", self.public_host):
             raise ValueError("PUBLIC_HOST is a bare lowercase host name, e.g. demo.example.com")
         if self.public_example_url and not self.public_example_url.startswith("https://"):
