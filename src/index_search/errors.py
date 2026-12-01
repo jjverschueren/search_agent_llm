@@ -51,3 +51,10 @@ class AccessRequired(AppError):
 
     code = "access_required"
     status_code = 401
+
+
+class DemoLimit(AppError):
+    """Public demo: a per-code, per-IP or spending cap was reached."""
+
+    code = "demo_limit"
+    status_code = 429

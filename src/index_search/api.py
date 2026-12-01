@@ -2,7 +2,7 @@
 
 Local mode (default): loopback-only, no sign-in by design.
 Public mode (PUBLIC_MODE=true): behind a proxy with a shared secret, access
-codes, signed sessions and per-code run scoping (see public.py).
+codes, per-code run scoping, quotas and spending caps (see public.py).
 """
 
 import asyncio
@@ -35,6 +35,7 @@ from index_search.config import Settings
 from index_search.errors import (
     AccessRequired,
     AppError,
+    DemoLimit,
     NotConfigured,
     NotFound,
     PermissionDenied,
@@ -42,12 +43,14 @@ from index_search.errors import (
 from index_search.llm import Budget, ChatModel, LLMClient
 from index_search.pipeline import FILES, Pipeline, RunStore, now, read_csv
 from index_search.public import (
+    CLIENT_IP_HEADER,
     COOKIE,
     FORWARDED_HOST_HEADER,
     PROXY_HEADER,
     CodeBook,
     Grant,
     Limits,
+    keyed_hash,
     read_session,
     sign_session,
 )
@@ -121,11 +124,23 @@ class Caller:
     """Who is calling: the local user (grant None) or a demo access code."""
 
     grant: Grant | None
+    ip: str = ""
 
     def can_see(self, runtime: Runtime, state: RunState) -> bool:
         if self.grant is None or state.example:
             return True
         return runtime.limits.owner(state.id) == self.grant.id
+
+
+def raw_client_ip(request: Request) -> str:
+    # Trusted only in public mode, where the proxy secret was already checked.
+    forwarded = request.headers.get(CLIENT_IP_HEADER, "").strip()
+    return forwarded or (request.client.host if request.client else "")
+
+
+def ip_key(request: Request, settings: Settings) -> str:
+    """Per-network counter key; the raw address is never stored."""
+    return keyed_hash(settings.session_secret.get_secret_value(), "ip:" + raw_client_ip(request))
 
 
 def public_origin(request: Request, settings: Settings) -> None:
@@ -154,10 +169,20 @@ def get_caller(request: Request, runtime: RuntimeDep) -> Caller:
     grant = session_grant(request, runtime)
     if grant is None:
         raise AccessRequired("Enter an access code to use the live demo")
-    return Caller(grant=grant)
+    return Caller(grant=grant, ip=ip_key(request, s))
 
 
 CallerDep = Annotated[Caller, Depends(get_caller)]
+
+
+async def execute(runtime: Runtime, state: RunState, ticket: str | None) -> None:
+    """Run the pipeline, then settle the run's dollar reservation to its real cost."""
+    try:
+        await runtime.pipeline.run(state)
+    finally:
+        spent = state.budget.get("spent_usd")
+        if ticket is not None and isinstance(spent, int | float):
+            runtime.limits.settle(ticket, float(spent))
 
 
 def examples(settings: Settings) -> list[dict[str, str]]:
@@ -277,8 +302,12 @@ def create_app(
             raise NotFound("Not found")
         if request.headers.get("origin") != f"https://{s.public_host}":
             raise PermissionDenied("Cross-site requests are not accepted")
+        ip = ip_key(request, s)
+        if runtime.limits.blocked(ip):
+            raise DemoLimit("Too many failed attempts from this network today")
         grant = runtime.codes.lookup(body.code)
         if grant is None:
+            runtime.limits.failed(ip)
             raise PermissionDenied("Unknown or expired access code")
         response = JSONResponse({"label": grant.label})
         response.set_cookie(
@@ -353,30 +382,30 @@ def create_app(
     api = APIRouter(prefix="/v1", dependencies=[Depends(get_caller)])
 
     @api.get("/me")
-    async def me(caller: CallerDep) -> dict[str, Any]:
+    async def me(caller: CallerDep, runtime: RuntimeDep) -> dict[str, Any]:
         if caller.grant is None:
             return {"public": False}
-        return {
-            "public": True,
-            "label": caller.grant.label,
-            "expires": caller.grant.expires.isoformat(),
-            "runs_per_day": caller.grant.runs_per_day,
-            "max_runs": caller.grant.max_runs,
-            "plans_per_day": caller.grant.plans_per_day,
-        }
+        return {"public": True, **runtime.limits.usage(caller.grant)}
 
     @api.get("/examples")
     async def list_examples(runtime: RuntimeDep) -> list[dict[str, str]]:
         return examples(runtime.settings)
 
     @api.post("/plan")
-    async def plan(body: PlanRequest, runtime: RuntimeDep) -> dict[str, Any]:
+    async def plan(body: PlanRequest, runtime: RuntimeDep, caller: CallerDep) -> dict[str, Any]:
         if not runtime.settings.llm_configured:
             raise NotConfigured("Add GEMINI_API_KEY to .env and restart to use the AI agents")
         budget = Budget(runtime.settings.plan_budget_usd)
-        result = await make_plan(
-            runtime.llm, runtime.settings, runtime.make_sources(), body.request, budget
-        )
+        ticket = None
+        if caller.grant is not None:
+            ticket = runtime.limits.admit("plan", caller.grant, caller.ip, budget.limit_usd)
+        try:
+            result = await make_plan(
+                runtime.llm, runtime.settings, runtime.make_sources(), body.request, budget
+            )
+        finally:
+            if ticket is not None:
+                runtime.limits.settle(ticket, budget.spent_usd)
         return {
             "plan": result.model_dump(),
             "cost_usd": round(budget.spent_usd, 6),
@@ -390,10 +419,20 @@ def create_app(
         if runtime.active_runs() >= MAX_ACTIVE_RUNS:
             raise AppError("Two runs are already in progress; wait for one to finish")
         checked = normalize_plan(body.plan, runtime.settings, runtime.make_sources())
-        state = runtime.store.create(checked, body.request)
+        ticket = None
         if caller.grant is not None:
-            runtime.limits.own(state.id, caller.grant.id)
-        task = asyncio.create_task(runtime.pipeline.run(state))
+            ticket = runtime.limits.admit(
+                "run", caller.grant, caller.ip, runtime.settings.run_budget_usd
+            )
+        try:
+            state = runtime.store.create(checked, body.request)
+            if caller.grant is not None:
+                runtime.limits.own(state.id, caller.grant.id)
+        except Exception:
+            if ticket is not None:
+                runtime.limits.settle(ticket, 0.0)
+            raise
+        task = asyncio.create_task(execute(runtime, state, ticket))
         runtime.tasks.add(task)
         task.add_done_callback(runtime.tasks.discard)
         return {"id": state.id}

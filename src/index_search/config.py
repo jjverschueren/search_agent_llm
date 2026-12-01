@@ -1,9 +1,31 @@
 import re
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
 from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+# Public-demo defaults in one place. Each is overridable with an env var of the
+# same name in upper case (RUN_BUDGET_USD, DEMO_DAILY_USD, ...).
+@dataclass(frozen=True)
+class PublicDefaults:
+    # Each model call first reserves its worst case (max_output_tokens at the output price
+    # plus the prompt), about $0.05-0.08, and up to 4 scouts run in parallel; actual runs
+    # cost $0.02-0.11. The daily and monthly caps below are what bound real spend.
+    run_budget_usd: float = 0.50
+    plan_budget_usd: float = 0.15
+    max_variables: int = 10
+    demo_daily_usd: float = 1.00
+    demo_monthly_usd: float = 8.00
+    demo_ip_daily_requests: int = 15
+    demo_code_runs_per_day: int = 3
+    demo_code_max_runs: int = 10
+    demo_code_plans_per_day: int = 10
+
+
+PUBLIC = PublicDefaults()
 
 
 class Settings(BaseSettings):
@@ -51,9 +73,14 @@ class Settings(BaseSettings):
     # A file <data_dir>/access_codes.json with the same shape overrides it.
     access_codes: str = ""
     public_example_url: str = ""
-    demo_code_runs_per_day: int = Field(default=3, ge=0)
-    demo_code_max_runs: int = Field(default=10, ge=0)
-    demo_code_plans_per_day: int = Field(default=10, ge=0)
+    # Limits, persisted in <data_dir>/public_limits.json.
+    demo_daily_usd: float = Field(default=PUBLIC.demo_daily_usd, gt=0, le=50)
+    demo_monthly_usd: float = Field(default=PUBLIC.demo_monthly_usd, gt=0, le=500)
+    demo_ip_daily_requests: int = Field(default=PUBLIC.demo_ip_daily_requests, ge=1)
+    demo_ip_daily_access_failures: int = Field(default=10, ge=1)
+    demo_code_runs_per_day: int = Field(default=PUBLIC.demo_code_runs_per_day, ge=0)
+    demo_code_max_runs: int = Field(default=PUBLIC.demo_code_max_runs, ge=0)
+    demo_code_plans_per_day: int = Field(default=PUBLIC.demo_code_plans_per_day, ge=0)
     demo_session_days: int = Field(default=7, ge=1, le=90)
 
     @field_validator(
@@ -101,6 +128,13 @@ class Settings(BaseSettings):
             raise ValueError("PUBLIC_HOST is a bare lowercase host name, e.g. demo.example.com")
         if self.public_example_url and not self.public_example_url.startswith("https://"):
             raise ValueError("PUBLIC_EXAMPLE_URL must be an https:// link")
+        # Lower per-request budgets unless the deployment sets them explicitly.
+        if "run_budget_usd" not in self.model_fields_set:
+            self.run_budget_usd = PUBLIC.run_budget_usd
+        if "plan_budget_usd" not in self.model_fields_set:
+            self.plan_budget_usd = PUBLIC.plan_budget_usd
+        if "max_variables" not in self.model_fields_set:
+            self.max_variables = PUBLIC.max_variables
         return self
 
     @property
