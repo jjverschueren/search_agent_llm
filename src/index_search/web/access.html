@@ -7,6 +7,7 @@
   <title>Index Search · Live demo access</title>
   <link rel="stylesheet" href="/ui/app.css">
   <link rel="stylesheet" href="/ui/access.css">
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   <script src="/ui/access.js" defer></script>
 </head>
 <body>
@@ -25,6 +26,7 @@
       <form id="access-form">
         <label for="code">Access code</label>
         <input id="code" name="code" type="text" maxlength="64" required autocomplete="off" autocapitalize="off" spellcheck="false">
+        <div class="cf-turnstile" data-sitekey="__SITE_KEY__"></div>
         <button type="submit" class="primary">Open the demo</button>
       </form>
       <div id="error" class="banner error" role="alert" hidden></div>

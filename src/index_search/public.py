@@ -18,6 +18,7 @@ from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any, Literal
 
+import httpx
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from index_search.config import Settings
@@ -29,6 +30,7 @@ COOKIE = "__Host-demo_session"
 PROXY_HEADER = "x-demo-proxy-secret"
 CLIENT_IP_HEADER = "x-demo-client-ip"
 FORWARDED_HOST_HEADER = "x-demo-host"
+SITEVERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify"
 CODE_PATTERN = re.compile(r"[a-z0-9][a-z0-9_-]{7,63}")
 KEEP_DAYS = 3
 
@@ -175,6 +177,32 @@ def read_session(secret: str, value: str, max_age_s: int, now: int) -> str | Non
     if not 0 <= now - int(issued) <= max_age_s:
         return None
     return grant_id
+
+
+async def verify_turnstile(
+    http: httpx.AsyncClient, settings: Settings, token: str, remote_ip: str
+) -> bool:
+    """Cloudflare Turnstile server-side check; any failure means 'not verified'."""
+    if not token or len(token) > 2048:
+        return False
+    try:
+        response = await http.post(
+            SITEVERIFY_URL,
+            data={
+                "secret": settings.turnstile_secret.get_secret_value(),
+                "response": token,
+                "remoteip": remote_ip,
+            },
+            timeout=10,
+        )
+        body = response.json()
+    except (httpx.HTTPError, ValueError):
+        return False
+    return (
+        isinstance(body, dict)
+        and body.get("success") is True
+        and body.get("hostname") == settings.public_host
+    )
 
 
 # ---------------------------------------------------------------- limits

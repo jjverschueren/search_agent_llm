@@ -50,11 +50,17 @@ def public_settings(tmp_path, **overrides):
         "public_host": HOST,
         "proxy_secret": PROXY,
         "session_secret": SESSION,
+        "turnstile_site_key": "site-key-123",
+        "turnstile_secret": "turnstile-secret",
         "access_codes": json.dumps(CODES),
         "public_example_url": "https://example.org/projects/index-search/",
     }
     values.update(overrides)
     return settings(tmp_path, **values)
+
+
+async def captcha(token, ip):
+    return token == "human"
 
 
 @pytest.fixture
@@ -65,6 +71,7 @@ def demo(tmp_path):
         config,
         llm_factory=lambda s, http: ScriptedLLM(route=router()),
         sources_factory=lambda s, http: {"worldbank": FakeSource(data=DATA)},
+        captcha=captcha,
     )
     clients = []
 
@@ -80,8 +87,8 @@ def demo(tmp_path):
         http.__exit__(None, None, None)
 
 
-def login(http, code="acme-demo-1234"):
-    return http.post("/v1/access", json={"code": code})
+def login(http, code="acme-demo-1234", token="human"):
+    return http.post("/v1/access", json={"code": code, "token": token})
 
 
 def wait(http, run_id):
@@ -107,6 +114,8 @@ def test_public_mode_refuses_to_start_half_configured(tmp_path):
         public_settings(tmp_path, proxy_secret="")
     with pytest.raises(ValidationError, match="at least 32"):
         public_settings(tmp_path, session_secret="short")
+    with pytest.raises(ValidationError, match="TURNSTILE_SECRET"):
+        public_settings(tmp_path, turnstile_secret="")
 
 
 def test_public_mode_lowers_budgets_unless_set_explicitly(tmp_path):
@@ -153,7 +162,8 @@ def test_pages_ask_for_an_access_code_first(demo):
     page = http.get("/", follow_redirects=False)
     assert page.status_code == 303 and page.headers["location"] == "/access"
     access = http.get("/access")
-    assert "https://example.org/projects" in access.text
+    assert "site-key-123" in access.text and "https://example.org/projects" in access.text
+    assert "https://challenges.cloudflare.com" in access.headers["content-security-policy"]
     refused = http.get("/v1/runs")
     assert refused.status_code == 401
     assert refused.json()["error"]["code"] == "access_required"
@@ -164,6 +174,7 @@ def test_pages_ask_for_an_access_code_first(demo):
 def test_code_exchange_sets_a_signed_httponly_cookie(demo):
     client, _ = demo
     http = client()
+    assert login(http, token="robot").status_code == 403
     assert login(http, code="nope-nope-nope").status_code == 403
     assert login(http, code="old-demo-0000").status_code == 403  # expired
     entered = login(http, code="  ACME-demo-1234 ")
@@ -192,12 +203,12 @@ def test_forged_or_stale_sessions_are_rejected(demo):
 def test_repeated_failures_block_the_network(tmp_path):
     config = public_settings(tmp_path, demo_ip_daily_access_failures=2)
     with TestClient(
-        create_app(config),
+        create_app(config, captcha=captcha),
         base_url=f"https://{HOST}",
         headers={**PROXIED, "Origin": f"https://{HOST}"},
     ) as http:
         assert login(http, code="wrong-code-1").status_code == 403
-        assert login(http, code="wrong-code-2").status_code == 403
+        assert login(http, token="robot").status_code == 403
         blocked = login(http)
         assert blocked.status_code == 429 and blocked.json()["error"]["code"] == "demo_limit"
 
@@ -281,6 +292,7 @@ def test_spending_cap_reaches_the_ui_with_the_example_link(tmp_path):
         config,
         llm_factory=lambda s, http: ScriptedLLM(route=router()),
         sources_factory=lambda s, http: {"worldbank": FakeSource(data=DATA)},
+        captcha=captcha,
     )
     with TestClient(
         app, base_url=f"https://{HOST}", headers={**PROXIED, "Origin": f"https://{HOST}"}

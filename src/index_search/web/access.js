@@ -1,6 +1,6 @@
 "use strict";
 
-// Access-code page of the public demo. Exchanges an access code for a session cookie.
+// Access-code page of the public demo. Exchanges code + Turnstile token for a session cookie.
 
 document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("access-form");
@@ -13,7 +13,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const button = form.querySelector("button");
     button.disabled = true;
     error.hidden = true;
-    const body = { code: document.getElementById("code").value.trim() };
+    const token = form.querySelector('[name="cf-turnstile-response"]');
+    const body = { code: document.getElementById("code").value.trim(), token: token ? token.value : "" };
     let message = "";
     try {
       const response = await fetch("/v1/access", {
@@ -32,5 +33,6 @@ document.addEventListener("DOMContentLoaded", () => {
     error.textContent = message;
     error.hidden = false;
     button.disabled = false;
+    if (window.turnstile) window.turnstile.reset();
   });
 });
