@@ -1,8 +1,8 @@
-"""Public demo mode: access codes, signed sessions and run ownership.
+"""Public demo mode: access codes, signed sessions, quotas and spending caps.
 
 Only used when PUBLIC_MODE=true. The service then runs as a single instance
 behind a proxy that adds a shared-secret header, so plain JSON files on the
-data volume, guarded by one lock, are enough to persist codes and ownership.
+data volume, guarded by one lock, are enough to persist codes and counters.
 """
 
 import hashlib
@@ -10,16 +10,18 @@ import hmac
 import json
 import logging
 import re
+import secrets
 import threading
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from index_search.config import Settings
+from index_search.errors import DemoLimit
 
 log = logging.getLogger(__name__)
 
@@ -28,6 +30,7 @@ PROXY_HEADER = "x-demo-proxy-secret"
 CLIENT_IP_HEADER = "x-demo-client-ip"
 FORWARDED_HOST_HEADER = "x-demo-host"
 CODE_PATTERN = re.compile(r"[a-z0-9][a-z0-9_-]{7,63}")
+KEEP_DAYS = 3
 
 Clock = Callable[[], datetime]
 
@@ -174,21 +177,29 @@ def read_session(secret: str, value: str, max_age_s: int, now: int) -> str | Non
     return grant_id
 
 
-# ---------------------------------------------------------------- run ownership
+# ---------------------------------------------------------------- limits
 
 
 def _empty() -> dict[str, Any]:
-    return {"owners": {}}
+    return {"days": {}, "months": {}, "totals": {}, "owners": {}, "tickets": {}}
 
 
 class Limits:
-    """Persistent state for public demo mode on the data volume."""
+    """Per-code quotas, per-IP caps and global dollar caps in one JSON file.
+
+    Dollar caps work by reservation: a plan or run first reserves its full
+    budget (fails if that would cross the daily or monthly cap) and is settled
+    to its real cost when it ends. A reservation interrupted by a restart
+    stays charged in full, which errs on the safe side.
+    """
 
     def __init__(self, settings: Settings, clock: Clock = utc_now) -> None:
         self.settings = settings
         self.path: Path = settings.data_dir / "public_limits.json"
         self.clock = clock
         self._lock = threading.Lock()
+
+    # -- storage
 
     def _read(self) -> dict[str, Any]:
         try:
@@ -207,6 +218,83 @@ class Limits:
         temporary.write_text(json.dumps(data, indent=1, sort_keys=True), encoding="utf-8")
         temporary.replace(self.path)
 
+    def _keys(self) -> tuple[str, str]:
+        today = self.clock().date()
+        return today.isoformat(), today.strftime("%Y-%m")
+
+    def _prune(self, data: dict[str, Any]) -> None:
+        oldest = (self.clock().date() - timedelta(days=KEEP_DAYS)).isoformat()
+        data["days"] = {k: v for k, v in data["days"].items() if k >= oldest}
+        months = sorted(data["months"])[-3:]
+        data["months"] = {k: data["months"][k] for k in months}
+        data["tickets"] = {k: v for k, v in data["tickets"].items() if v["day"] >= oldest}
+
+    @staticmethod
+    def _day(data: dict[str, Any], key: str) -> dict[str, Any]:
+        day: dict[str, Any] = data["days"].setdefault(key, {})
+        for field, value in (("usd", 0.0), ("ips", {}), ("codes", {}), ("failures", {})):
+            day.setdefault(field, value)
+        return day
+
+    # -- operations
+
+    def admit(self, kind: Literal["plan", "run"], grant: Grant, ip: str, reserve_usd: float) -> str:
+        """Check every cap, count the request and reserve its budget. Returns a ticket."""
+        s = self.settings
+        with self._lock:
+            data = self._read()
+            self._prune(data)
+            day_key, month_key = self._keys()
+            day = self._day(data, day_key)
+            if day["ips"].get(ip, 0) >= s.demo_ip_daily_requests:
+                raise DemoLimit(
+                    "This network reached today's demo limit. Please come back tomorrow."
+                )
+            usage = day["codes"].setdefault(grant.id, {"plans": 0, "runs": 0})
+            if kind == "plan" and usage["plans"] >= grant.plans_per_day:
+                raise DemoLimit(
+                    f"Your access code reached today's limit of {grant.plans_per_day} plans."
+                )
+            if kind == "run":
+                if data["totals"].get(grant.id, 0) >= grant.max_runs:
+                    raise DemoLimit(f"Your access code has used all {grant.max_runs} of its runs.")
+                if usage["runs"] >= grant.runs_per_day:
+                    raise DemoLimit(
+                        f"Your access code reached today's limit of {grant.runs_per_day} runs."
+                    )
+            if day["usd"] + reserve_usd > s.demo_daily_usd:
+                raise DemoLimit(
+                    "The demo reached its spending cap for today. Please come back tomorrow."
+                )
+            month_usd = data["months"].get(month_key, 0.0)
+            if month_usd + reserve_usd > s.demo_monthly_usd:
+                raise DemoLimit("The demo reached its spending cap for this month.")
+            day["ips"][ip] = day["ips"].get(ip, 0) + 1
+            usage[f"{kind}s"] += 1
+            if kind == "run":
+                data["totals"][grant.id] = data["totals"].get(grant.id, 0) + 1
+            day["usd"] += reserve_usd
+            data["months"][month_key] = month_usd + reserve_usd
+            ticket = secrets.token_hex(8)
+            data["tickets"][ticket] = {"day": day_key, "month": month_key, "usd": reserve_usd}
+            self._write(data)
+            return ticket
+
+    def settle(self, ticket: str, actual_usd: float) -> None:
+        """Replace a reservation by the real cost (never below zero)."""
+        with self._lock:
+            data = self._read()
+            held = data["tickets"].pop(ticket, None)
+            if held is None:
+                return
+            delta = max(actual_usd, 0.0) - held["usd"]
+            if held["day"] in data["days"]:
+                day = data["days"][held["day"]]
+                day["usd"] = max(day.get("usd", 0.0) + delta, 0.0)
+            if held["month"] in data["months"]:
+                data["months"][held["month"]] = max(data["months"][held["month"]] + delta, 0.0)
+            self._write(data)
+
     def own(self, run_id: str, grant_id: str) -> None:
         with self._lock:
             data = self._read()
@@ -217,3 +305,35 @@ class Limits:
         with self._lock:
             owner = self._read()["owners"].get(run_id)
         return owner if isinstance(owner, str) else None
+
+    def blocked(self, ip: str) -> bool:
+        """Too many failed access attempts from this network today."""
+        with self._lock:
+            day = self._read()["days"].get(self._keys()[0], {})
+        return (
+            int(day.get("failures", {}).get(ip, 0)) >= self.settings.demo_ip_daily_access_failures
+        )
+
+    def failed(self, ip: str) -> None:
+        with self._lock:
+            data = self._read()
+            self._prune(data)
+            failures = self._day(data, self._keys()[0])["failures"]
+            failures[ip] = failures.get(ip, 0) + 1
+            self._write(data)
+
+    def usage(self, grant: Grant) -> dict[str, Any]:
+        with self._lock:
+            data = self._read()
+        day = data["days"].get(self._keys()[0], {})
+        used = day.get("codes", {}).get(grant.id, {})
+        return {
+            "label": grant.label,
+            "expires": grant.expires.isoformat(),
+            "runs_today": used.get("runs", 0),
+            "runs_per_day": grant.runs_per_day,
+            "runs_total": data["totals"].get(grant.id, 0),
+            "max_runs": grant.max_runs,
+            "plans_today": used.get("plans", 0),
+            "plans_per_day": grant.plans_per_day,
+        }

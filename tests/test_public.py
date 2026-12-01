@@ -1,7 +1,8 @@
-"""Public demo mode: proxy gate, access codes, signed sessions and run scoping."""
+"""Public demo mode: proxy gate, access codes, run scoping, quotas and spending caps."""
 
 import asyncio
 import json
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from fakes import FakeSource, ScriptedLLM, plan, settings
@@ -10,10 +11,13 @@ from pydantic import ValidationError
 from test_pipeline_api import DATA, router
 
 from index_search.api import create_app
+from index_search.errors import DemoLimit
 from index_search.pipeline import RunStore
 from index_search.public import (
     COOKIE,
     CodeBook,
+    Grant,
+    Limits,
     code_id,
     read_session,
     sign_session,
@@ -26,6 +30,12 @@ CODES = {
     "acme-demo-1234": {"label": "Acme", "expires": "2099-12-31"},
     "beta-demo-5678": {"label": "Beta", "expires": "2099-12-31"},
     "old-demo-0000": {"label": "Old", "expires": "2020-01-01"},
+    "tiny-demo-9999": {
+        "label": "Tiny",
+        "expires": "2099-12-31",
+        "runs_per_day": 1,
+        "plans_per_day": 2,
+    },
 }
 PROXIED = {
     "X-Demo-Proxy-Secret": PROXY,
@@ -99,6 +109,14 @@ def test_public_mode_refuses_to_start_half_configured(tmp_path):
         public_settings(tmp_path, session_secret="short")
 
 
+def test_public_mode_lowers_budgets_unless_set_explicitly(tmp_path):
+    local = settings(tmp_path)
+    assert (local.run_budget_usd, local.plan_budget_usd) == (1.0, 0.10)
+    public = public_settings(tmp_path)
+    assert (public.run_budget_usd, public.plan_budget_usd) == (0.50, 0.15)
+    assert public_settings(tmp_path, run_budget_usd=0.4).run_budget_usd == 0.4
+
+
 # ---------------------------------------------------------------- proxy gate
 
 
@@ -139,7 +157,8 @@ def test_pages_ask_for_an_access_code_first(demo):
     refused = http.get("/v1/runs")
     assert refused.status_code == 401
     assert refused.json()["error"]["code"] == "access_required"
-    assert http.get("/healthz").json()["public"] is True
+    health = http.get("/healthz").json()
+    assert health["public"] is True and health["run_budget_usd"] == 0.50
 
 
 def test_code_exchange_sets_a_signed_httponly_cookie(demo):
@@ -168,6 +187,19 @@ def test_forged_or_stale_sessions_are_rejected(demo):
     assert read_session(SESSION, good, 60, 1030) == "abc"
     assert read_session(SESSION, good, 60, 1100) is None  # too old
     assert read_session(SESSION, good[:-1] + "0", 60, 1030) is None
+
+
+def test_repeated_failures_block_the_network(tmp_path):
+    config = public_settings(tmp_path, demo_ip_daily_access_failures=2)
+    with TestClient(
+        create_app(config),
+        base_url=f"https://{HOST}",
+        headers={**PROXIED, "Origin": f"https://{HOST}"},
+    ) as http:
+        assert login(http, code="wrong-code-1").status_code == 403
+        assert login(http, code="wrong-code-2").status_code == 403
+        blocked = login(http)
+        assert blocked.status_code == 429 and blocked.json()["error"]["code"] == "demo_limit"
 
 
 def test_code_file_on_the_volume_adds_and_revokes_codes(tmp_path):
@@ -219,6 +251,112 @@ def test_each_code_only_sees_its_own_runs_and_the_example(demo):
     assert beta.get(f"/v1/runs/{run_id}/files/panel.xlsx").status_code == 404
     assert acme.get(f"/v1/runs/{run_id}/files/panel.xlsx").status_code == 200
     assert beta.get(f"/v1/runs/{example_id}").status_code == 200
+
+
+# ---------------------------------------------------------------- quotas and caps
+
+
+def test_per_code_quotas_and_settled_cost(demo):
+    client, config = demo
+    http = client()
+    assert login(http, code="tiny-demo-9999").status_code == 200
+    first = run_once(http)
+    assert first.status_code == 202
+    wait(http, first.json()["id"])
+    second = run_once(http)  # second plan is allowed, second run is not
+    assert second.status_code == 429
+    assert "limit of 1 runs" in second.json()["error"]["message"]
+    third = http.post("/v1/plan", json={"request": "population aged 65+ for Chile"})
+    assert third.status_code == 429 and "2 plans" in third.json()["error"]["message"]
+    # Reservations were settled to the real (tiny) model cost, not the full budget.
+    ledger = json.loads((config.data_dir / "public_limits.json").read_text())
+    day = next(iter(ledger["days"].values()))
+    assert 0 < day["usd"] < 0.05
+    assert ledger["tickets"] == {}
+
+
+def test_spending_cap_reaches_the_ui_with_the_example_link(tmp_path):
+    config = public_settings(tmp_path, demo_daily_usd=0.04)  # below one plan budget
+    app = create_app(
+        config,
+        llm_factory=lambda s, http: ScriptedLLM(route=router()),
+        sources_factory=lambda s, http: {"worldbank": FakeSource(data=DATA)},
+    )
+    with TestClient(
+        app, base_url=f"https://{HOST}", headers={**PROXIED, "Origin": f"https://{HOST}"}
+    ) as http:
+        assert login(http).status_code == 200
+        capped = http.post("/v1/plan", json={"request": "population aged 65+ for Chile"})
+        assert capped.status_code == 429
+        assert capped.json()["error"]["code"] == "demo_limit"
+        assert "spending cap for today" in capped.json()["error"]["message"]
+        assert http.get("/healthz").json()["example_url"].startswith("https://example.org/")
+        script = http.get("/ui/app.js").text
+        assert "demo_limit" in script and "innerHTML" not in script
+        assert "innerHTML" not in http.get("/ui/access.js").text
+
+
+class Clock:
+    def __init__(self):
+        self.now = datetime(2026, 12, 1, 12, tzinfo=UTC)
+
+    def __call__(self):
+        return self.now
+
+
+GRANT = Grant(
+    id="g1",
+    label="G",
+    expires=datetime(2099, 1, 1).date(),
+    runs_per_day=100,
+    max_runs=100,
+    plans_per_day=100,
+)
+
+
+def test_daily_and_monthly_dollar_caps_use_reservations(tmp_path):
+    clock = Clock()
+    config = public_settings(tmp_path, demo_daily_usd=0.30, demo_monthly_usd=0.50)
+    limits = Limits(config, clock)
+    ticket = limits.admit("plan", GRANT, "ip1", 0.05)
+    first = limits.admit("run", GRANT, "ip1", 0.25)
+    with pytest.raises(DemoLimit, match="today"):
+        limits.admit("run", GRANT, "ip2", 0.25)  # 0.05 + 0.25 + 0.25 > 0.30
+    limits.settle(ticket, 0.01)
+    limits.settle(first, 0.20)
+    clock.now += timedelta(days=1)
+    limits.admit("run", GRANT, "ip1", 0.25)  # month: 0.21 + 0.25 = 0.46
+    with pytest.raises(DemoLimit, match="month"):
+        limits.admit("plan", GRANT, "ip1", 0.05)
+    clock.now += timedelta(days=31)  # a new month
+    Limits(config, clock).admit("plan", GRANT, "ip1", 0.05)
+
+
+def test_per_ip_cap_and_counters_survive_a_restart(tmp_path):
+    clock = Clock()
+    config = public_settings(tmp_path, demo_ip_daily_requests=2)
+    Limits(config, clock).admit("plan", GRANT, "ip1", 0.01)
+    Limits(config, clock).admit("plan", GRANT, "ip1", 0.01)
+    with pytest.raises(DemoLimit, match="network"):
+        Limits(config, clock).admit("plan", GRANT, "ip1", 0.01)
+    Limits(config, clock).admit("plan", GRANT, "ip2", 0.01)  # another network
+    clock.now += timedelta(days=1)
+    Limits(config, clock).admit("plan", GRANT, "ip1", 0.01)
+
+
+def test_total_runs_per_code_are_capped_across_days(tmp_path):
+    clock = Clock()
+    config = public_settings(tmp_path)
+    grant = Grant(
+        id="g2", label="G", expires=GRANT.expires, runs_per_day=5, max_runs=2, plans_per_day=5
+    )
+    limits = Limits(config, clock)
+    limits.admit("run", grant, "ip", 0.01)
+    clock.now += timedelta(days=1)
+    limits.admit("run", grant, "ip", 0.01)
+    clock.now += timedelta(days=1)
+    with pytest.raises(DemoLimit, match="all 2"):
+        limits.admit("run", grant, "ip", 0.01)
 
 
 # ---------------------------------------------------------------- local mode unchanged

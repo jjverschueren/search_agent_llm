@@ -35,5 +35,8 @@ def isolate_developer_secrets(monkeypatch):
         "SESSION_SECRET",
         "ACCESS_CODES",
         "PUBLIC_EXAMPLE_URL",
+        "RUN_BUDGET_USD",
+        "PLAN_BUDGET_USD",
+        "MAX_VARIABLES",
     ):
         monkeypatch.delenv(name, raising=False)

@@ -48,9 +48,16 @@ function svg(tag, attributes = {}, text) {
 
 const badge = (kind, text, title) => el("span", { className: `badge ${kind}`, text, title });
 
-function showError(message) {
+function showError(message, code) {
   $("error").textContent = message || "";
   $("error").hidden = !message;
+  // Public demo: when a cap is reached, point to the recorded example instead.
+  const exampleUrl = state.health && state.health.example_url;
+  if (message && code === "demo_limit" && exampleUrl) {
+    const link = el("a", { text: "See a recorded run of the agents" });
+    link.href = exampleUrl;
+    $("error").append(" ", link, ".");
+  }
 }
 
 async function api(path, { method = "GET", body } = {}) {
@@ -241,14 +248,15 @@ async function loadHealth() {
     badge(s.enabled ? "ok" : "neutral", s.enabled ? s.label : `${s.label} (no key)`, `${s.coverage} Frequencies: ${s.frequencies.join(", ")}`)));
 }
 
-// Public demo: no API docs link, and show the active access code details.
+// Public demo: no API docs link, and show what is left on the visitor's access code.
 async function loadQuota() {
   const docs = document.querySelector('a[href="/docs"]');
   if (docs) docs.hidden = true;
   const result = await api("/v1/me");
   if (!result.ok || !result.data.public) return;
   const q = result.data;
-  $("request-hint").textContent = `Demo access for ${q.label} · code valid until ${q.expires}.`;
+  const runsLeft = Math.max(0, Math.min(q.runs_per_day - q.runs_today, q.max_runs - q.runs_total));
+  $("request-hint").textContent = `Demo access for ${q.label}: ${runsLeft} run${runsLeft === 1 ? "" : "s"} left today · code valid until ${q.expires}.`;
   $("request-hint").hidden = false;
 }
 
@@ -297,7 +305,7 @@ async function draftPlan(event) {
   const result = await api("/v1/plan", { method: "POST", body: { request } });
   button.disabled = false;
   button.textContent = "Draft plan";
-  if (!result.ok) { showError(result.message); return; }
+  if (!result.ok) { showError(result.message, result.code); return; }
   state.plan = result.data.plan;
   state.request = request;
   $("plan-cost").textContent = `parser ${result.data.model} · $${Number(result.data.cost_usd).toFixed(4)}`;
@@ -350,7 +358,7 @@ async function runPlan() {
   showError("");
   const result = await api("/v1/runs", { method: "POST", body: { request: state.request, plan } });
   button.disabled = false;
-  if (!result.ok) { showError(result.message); return; }
+  if (!result.ok) { showError(result.message, result.code); return; }
   openRun(result.data.id, true);
 }
 
@@ -361,7 +369,7 @@ async function openRun(id, scroll) {
   if (state.runId !== id) state.chartVar = null;
   state.runId = id;
   const result = await api(`/v1/runs/${encodeURIComponent(id)}`);
-  if (!result.ok) { showError(result.message); return; }
+  if (!result.ok) { showError(result.message, result.code); return; }
   state.run = result.data;
   renderRun();
   loadRuns();
