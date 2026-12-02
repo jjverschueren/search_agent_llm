@@ -14,3 +14,15 @@ Scope: a single-user tool that runs on the analyst's own machine.
 
 Not in scope: multi-user authentication, hosted deployment, or defending against a
 compromised upstream data source (a second, independent source would be needed for that).
+
+## Public demo mode (`PUBLIC_MODE=true`)
+
+Hosted on Cloud Run behind a Cloudflare Worker (see `deploy/cloudrun/`). Off by default.
+
+| Threat | Control |
+| --- | --- |
+| Direct calls to the `*.run.app` URL, skipping the proxy | Every request needs the Worker's shared secret (constant-time compare) and the configured public host; otherwise 403. API docs are not served. |
+| Strangers spending the Gemini budget | Access code per company (expiry, runs per day, total runs), Cloudflare Turnstile verified server-side, per-network daily caps, and global daily and monthly dollar caps enforced by reserving each request's full budget before it starts. |
+| One company seeing another's questions or files | Runs are owned by the access code that started them; listing, viewing and downloading are scoped to it. Only the recorded example is shared. |
+| Stolen or forged session | HMAC-signed `__Host-` cookie (HttpOnly, Secure, SameSite=Strict, 7 days) holding only a hash of the code; revoking the code ends its sessions. Raw IPs are stored only as keyed hashes. |
+| Code guessing | Turnstile on every attempt and a cap on failed attempts per network per day. |

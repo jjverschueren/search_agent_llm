@@ -1,0 +1,19 @@
+# Files `gcloud run deploy --source .` never uploads (the build needs only
+# Dockerfile, pyproject, requirements.lock, README, LICENSE, src/ and examples/).
+.gcloudignore
+.git
+.github
+.gitignore
+.env
+.env.*
+.venv
+var
+tests
+docs
+deploy
+scripts
+**/__pycache__
+**/*.egg-info
+.pytest_cache
+.ruff_cache
+.mypy_cache
