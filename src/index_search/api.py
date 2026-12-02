@@ -372,6 +372,9 @@ def create_app(
             response.headers.update(WEB_HEADERS)
         return response
 
+    # Cloud Run's front end reserves paths ending in "z" (e.g. /healthz) and answers them
+    # itself, so the web page uses /v1/health; /healthz stays for Docker and local use.
+    @application.get("/v1/health")
     @application.get("/healthz")
     async def health(request: Request) -> dict[str, Any]:
         runtime: Runtime | None = getattr(request.app.state, "runtime", None)

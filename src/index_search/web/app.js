@@ -222,7 +222,7 @@ function renderMarkdown(markdown) {
 // ---------------------------------------------------------------- health, examples, runs list
 
 async function loadHealth() {
-  const result = await api("/healthz");
+  const result = await api("/v1/health"); // not /healthz: Cloud Run reserves paths ending in "z"
   const top = $("engine-badge");
   if (!result.ok || !result.data) { top.className = "badge bad"; top.textContent = "Server offline"; return; }
   state.health = result.data;

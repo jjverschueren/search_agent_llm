@@ -132,7 +132,7 @@ def test_public_mode_lowers_budgets_unless_set_explicitly(tmp_path):
 def test_only_the_proxy_for_the_configured_host_gets_in(demo):
     client, _ = demo
     direct = client(headers={})
-    for path in ("/", "/healthz", "/access", "/v1/runs", "/ui/app.js"):
+    for path in ("/", "/healthz", "/v1/health", "/access", "/v1/runs", "/ui/app.js"):
         assert direct.get(path).status_code == 403, path
     wrong_secret = client(headers={**PROXIED, "X-Demo-Proxy-Secret": "x" * 40})
     assert wrong_secret.get("/healthz").status_code == 403
@@ -140,6 +140,8 @@ def test_only_the_proxy_for_the_configured_host_gets_in(demo):
     assert wrong_host.get("/healthz").status_code == 403
     proxied = client()
     assert proxied.get("/healthz").status_code == 200
+    # The web page uses /v1/health: Cloud Run answers /healthz itself.
+    assert proxied.get("/v1/health").json() == proxied.get("/healthz").json()
     for path in ("/docs", "/redoc", "/openapi.json"):
         assert proxied.get(path).status_code == 404, path
 
