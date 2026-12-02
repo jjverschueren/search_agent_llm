@@ -1,0 +1,18 @@
+{
+  "acme-3f9a2c71": {
+    "label": "Acme (Data Scientist)",
+    "expires": "2027-01-31",
+    "runs_per_day": 3,
+    "max_runs": 10,
+    "plans_per_day": 10
+  },
+  "globex-b81d04e6": {
+    "label": "Globex",
+    "expires": "2027-01-15"
+  },
+  "initech-5c2e9f10": {
+    "label": "Initech (closed)",
+    "expires": "2027-01-31",
+    "disabled": true
+  }
+}

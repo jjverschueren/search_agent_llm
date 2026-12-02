@@ -1,0 +1,12 @@
+# Optional: deploy the Worker with Wrangler instead of the dashboard.
+#   npx wrangler secret put PROXY_SECRET
+#   npx wrangler deploy
+name = "index-search-demo"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = false
+routes = [{ pattern = "demo.jjverschueren.com", custom_domain = true }]
+
+[vars]
+# Replace with the URL printed by `gcloud run deploy`.
+ORIGIN_URL = "https://index-search-demo-REPLACE.us-central1.run.app"
