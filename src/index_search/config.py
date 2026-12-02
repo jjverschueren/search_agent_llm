@@ -69,6 +69,8 @@ class Settings(BaseSettings):
     public_host: str = ""  # e.g. demo.example.com (the address visitors use)
     proxy_secret: SecretStr = SecretStr("")
     session_secret: SecretStr = SecretStr("")
+    turnstile_site_key: str = ""
+    turnstile_secret: SecretStr = SecretStr("")
     # JSON object {code: {label, expires, runs_per_day, max_runs, plans_per_day}}.
     # A file <data_dir>/access_codes.json with the same shape overrides it.
     access_codes: str = ""
@@ -89,6 +91,7 @@ class Settings(BaseSettings):
         "fred_api_key",
         "proxy_secret",
         "session_secret",
+        "turnstile_secret",
         mode="before",
     )
     @classmethod
@@ -113,6 +116,8 @@ class Settings(BaseSettings):
                 ("PUBLIC_HOST", self.public_host),
                 ("PROXY_SECRET", self.proxy_secret.get_secret_value()),
                 ("SESSION_SECRET", self.session_secret.get_secret_value()),
+                ("TURNSTILE_SITE_KEY", self.turnstile_site_key),
+                ("TURNSTILE_SECRET", self.turnstile_secret.get_secret_value()),
             )
             if not value
         ]

@@ -10,7 +10,7 @@ import hmac
 import html
 import json
 import time
-from collections.abc import AsyncIterator, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from pathlib import Path
@@ -53,6 +53,7 @@ from index_search.public import (
     keyed_hash,
     read_session,
     sign_session,
+    verify_turnstile,
 )
 from index_search.schemas import Plan, RunState, StrictModel
 from index_search.security import same_origin_loopback
@@ -68,8 +69,19 @@ WEB_HEADERS = {
     "Referrer-Policy": "no-referrer",
     "Cache-Control": "no-store",
 }
+# The access page loads Cloudflare Turnstile, so it needs that one extra origin.
+ACCESS_HEADERS = {
+    **WEB_HEADERS,
+    "Content-Security-Policy": (
+        "default-src 'none'; script-src 'self' https://challenges.cloudflare.com; "
+        "frame-src https://challenges.cloudflare.com; style-src 'self'; img-src 'self' data:; "
+        "connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    ),
+}
 MAX_ACTIVE_RUNS = 2
 DOCS_PATHS = frozenset({"/docs", "/docs/oauth2-redirect", "/redoc", "/openapi.json"})
+
+Captcha = Callable[[str, str], Awaitable[bool]]
 
 
 class PlanRequest(StrictModel):
@@ -83,6 +95,7 @@ class RunRequest(StrictModel):
 
 class AccessRequest(StrictModel):
     code: str = Field(min_length=1, max_length=64)
+    token: str = Field(default="", max_length=4096)
 
 
 class Runtime:
@@ -92,6 +105,7 @@ class Runtime:
         http: httpx.AsyncClient,
         llm: ChatModel,
         sources: Callable[[], dict[str, Source]],
+        captcha: Captcha | None = None,
     ) -> None:
         self.settings = settings
         self.http = http
@@ -102,6 +116,9 @@ class Runtime:
         self.tasks: set[asyncio.Task[Any]] = set()
         self.codes = CodeBook(settings)
         self.limits = Limits(settings)
+        self.captcha: Captcha = captcha or (
+            lambda token, ip: verify_turnstile(http, settings, token, ip)
+        )
 
     def active_runs(self) -> int:
         return sum(not task.done() for task in self.tasks)
@@ -220,6 +237,7 @@ def create_app(
     settings: Settings | None = None,
     llm_factory: Callable[[Settings, httpx.AsyncClient], ChatModel] | None = None,
     sources_factory: Callable[[Settings, httpx.AsyncClient], dict[str, Source]] | None = None,
+    captcha: Captcha | None = None,
 ) -> FastAPI:
     @asynccontextmanager
     async def lifespan(application: FastAPI) -> AsyncIterator[None]:
@@ -227,7 +245,7 @@ def create_app(
         async with httpx.AsyncClient(follow_redirects=True, trust_env=False) as http:
             llm = (llm_factory or LLMClient)(configured, http)
             make = sources_factory or build_sources
-            runtime = Runtime(configured, http, llm, lambda: make(configured, http))
+            runtime = Runtime(configured, http, llm, lambda: make(configured, http), captcha)
             # A run interrupted by a restart is reported, not left "running" forever.
             for state in runtime.store.list():
                 if state.status in ("queued", "running") and not state.example:
@@ -291,12 +309,13 @@ def create_app(
         if not s.public_mode or session_grant(request, runtime) is not None:
             return RedirectResponse("/", status_code=303, headers=WEB_HEADERS)
         page = (WEB_DIR / "access.html").read_text(encoding="utf-8")
+        page = page.replace("__SITE_KEY__", html.escape(s.turnstile_site_key, quote=True))
         page = page.replace("__EXAMPLE_URL__", html.escape(s.public_example_url, quote=True))
-        return HTMLResponse(page, headers=WEB_HEADERS)
+        return HTMLResponse(page, headers=ACCESS_HEADERS)
 
     @application.post("/v1/access", include_in_schema=False)
     async def enter(body: AccessRequest, request: Request, runtime: RuntimeDep) -> JSONResponse:
-        """Exchange an access code for a signed session cookie."""
+        """Exchange an access code (plus a Turnstile token) for a signed session cookie."""
         s = runtime.settings
         if not s.public_mode:
             raise NotFound("Not found")
@@ -305,6 +324,9 @@ def create_app(
         ip = ip_key(request, s)
         if runtime.limits.blocked(ip):
             raise DemoLimit("Too many failed attempts from this network today")
+        if not await runtime.captcha(body.token, raw_client_ip(request)):
+            runtime.limits.failed(ip)
+            raise PermissionDenied("The anti-bot check failed; reload the page and try again")
         grant = runtime.codes.lookup(body.code)
         if grant is None:
             runtime.limits.failed(ip)

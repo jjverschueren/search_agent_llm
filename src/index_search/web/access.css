@@ -4,3 +4,4 @@
 .access label { font-weight: 600; }
 .access input[type="text"] { width: 100%; font-size: 1.05rem; letter-spacing: 0.02em; }
 .access button.primary { justify-self: start; }
+.access .cf-turnstile { min-height: 65px; }

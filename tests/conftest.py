@@ -33,6 +33,8 @@ def isolate_developer_secrets(monkeypatch):
         "PUBLIC_HOST",
         "PROXY_SECRET",
         "SESSION_SECRET",
+        "TURNSTILE_SITE_KEY",
+        "TURNSTILE_SECRET",
         "ACCESS_CODES",
         "PUBLIC_EXAMPLE_URL",
         "RUN_BUDGET_USD",
