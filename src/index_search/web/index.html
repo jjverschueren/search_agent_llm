@@ -25,7 +25,7 @@
       <h2 id="hero-title">From a research question to a validated, analysis-ready dataset.</h2>
       <p class="lead">Index Search automates the most time-consuming part of building demand and forecasting models: sourcing, reconciling and validating time series from public statistical databases. Describe the variables you need in plain English. Specialised AI agents identify the right series across the World Bank, Eurostat, UN Comtrade, the IMF and FRED, while deterministic code retrieves, verifies and harmonises every value into a documented panel.</p>
       <div class="row">
-        <button type="button" id="example-button" class="primary">View example</button>
+        <button type="button" id="example-button" class="primary" disabled>View example</button>
         <button type="button" id="new-button">New request</button>
       </div>
       <ol class="how">
@@ -37,10 +37,10 @@
     </section>
 
     <!-- New request -->
-    <section class="card" id="request-card" aria-labelledby="request-title" hidden>
+    <section class="card" id="request-card" aria-labelledby="request-title">
       <h2 id="request-title">What data do you need?</h2>
       <form id="request-form">
-        <textarea id="request" rows="3" maxlength="4000" required
+        <textarea id="request" rows="3" maxlength="4000" aria-label="What data do you need?" required
           placeholder="e.g. Monthly US and EU pharmaceutical production, 2018-2024"></textarea>
         <div class="chips" id="examples" aria-label="Example requests"></div>
         <div class="row between">
@@ -78,6 +78,22 @@
     </section>
 
     <div id="error" class="banner error" role="alert" hidden></div>
+
+    <dialog class="card access-dialog" id="demo-access" aria-labelledby="demo-access-title" aria-describedby="demo-access-description">
+      <h2 id="demo-access-title">Enter your access code</h2>
+      <p id="demo-access-description">You’ll find the access code in my CV. Enter it to run your query. Your request is saved here while you unlock the demo.</p>
+      <form id="demo-access-form">
+        <label for="demo-code">Access code</label>
+        <input id="demo-code" type="text" maxlength="64" required autofocus autocomplete="off" autocapitalize="off" spellcheck="false">
+        <div id="demo-check" data-sitekey="__DEMO_SITE_KEY__"></div>
+        <p id="demo-access-error" class="banner error" role="alert" hidden></p>
+        <div class="row">
+          <button type="button" id="demo-cancel">Back to query</button>
+          <button type="submit" id="demo-continue" class="primary" disabled>Continue</button>
+        </div>
+      </form>
+      <p class="hint" id="demo-example-line" hidden>No code? <a id="demo-example-link">See a recorded run of the agents</a>.</p>
+    </dialog>
 
     <!-- Plan review -->
     <section class="card" id="plan-card" aria-labelledby="plan-title" hidden>

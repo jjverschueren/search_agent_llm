@@ -158,11 +158,21 @@ def test_cross_site_requests_are_refused(demo):
 # ---------------------------------------------------------------- access codes
 
 
-def test_pages_ask_for_an_access_code_first(demo):
+def test_visitors_can_write_a_query_but_cannot_run_the_agents_without_a_code(demo):
     client, _ = demo
     http = client()
     page = http.get("/", follow_redirects=False)
-    assert page.status_code == 303 and page.headers["location"] == "/access"
+    assert page.status_code == 200
+    assert '<textarea id="request"' in page.text
+    assert "You’ll find the access code in my CV." in page.text
+    assert 'data-sitekey="site-key-123"' in page.text
+    assert 'id="request-card" aria-labelledby="request-title" hidden' not in page.text
+    assert "https://challenges.cloudflare.com" in page.headers["content-security-policy"]
+    assert http.get("/v1/examples").status_code == 200
+    assert http.get("/v1/me").status_code == 401
+    request = "population aged 65+ for Chile and Japan"
+    assert http.post("/v1/plan", json={"request": request}).status_code == 401
+    assert http.post("/v1/runs", json={}).status_code == 401
     access = http.get("/access")
     assert "site-key-123" in access.text and "https://example.org/projects" in access.text
     assert "https://challenges.cloudflare.com" in access.headers["content-security-policy"]

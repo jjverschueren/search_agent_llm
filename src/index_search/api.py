@@ -69,7 +69,7 @@ WEB_HEADERS = {
     "Referrer-Policy": "no-referrer",
     "Cache-Control": "no-store",
 }
-# The access page loads Cloudflare Turnstile, so it needs that one extra origin.
+# The public demo loads Cloudflare Turnstile when it asks for an access code.
 ACCESS_HEADERS = {
     **WEB_HEADERS,
     "Content-Security-Policy": (
@@ -298,10 +298,12 @@ def create_app(
         )
 
     @application.get("/", include_in_schema=False)
-    async def root(request: Request, runtime: RuntimeDep) -> Response:
-        if runtime.settings.public_mode and session_grant(request, runtime) is None:
-            return RedirectResponse("/access", status_code=303, headers=WEB_HEADERS)
-        return FileResponse(WEB_DIR / "index.html", headers=WEB_HEADERS)
+    async def root(runtime: RuntimeDep) -> Response:
+        s = runtime.settings
+        page = (WEB_DIR / "index.html").read_text(encoding="utf-8")
+        site_key = s.turnstile_site_key if s.public_mode else ""
+        page = page.replace("__DEMO_SITE_KEY__", html.escape(site_key, quote=True))
+        return HTMLResponse(page, headers=ACCESS_HEADERS if s.public_mode else WEB_HEADERS)
 
     @application.get("/access", include_in_schema=False)
     async def access_page(request: Request, runtime: RuntimeDep) -> Response:
@@ -412,9 +414,15 @@ def create_app(
             return {"public": False}
         return {"public": True, **runtime.limits.usage(caller.grant)}
 
-    @api.get("/examples")
-    async def list_examples(runtime: RuntimeDep) -> list[dict[str, str]]:
-        return examples(runtime.settings)
+    @application.get("/v1/examples")
+    async def list_examples(request: Request, runtime: RuntimeDep) -> list[dict[str, str]]:
+        """Static prompt suggestions; opening them does not use the agents."""
+        s = runtime.settings
+        if s.public_mode:
+            public_origin(request, s)
+        else:
+            local_only(request)
+        return examples(s)
 
     @api.post("/plan")
     async def plan(body: PlanRequest, runtime: RuntimeDep, caller: CallerDep) -> dict[str, Any]:

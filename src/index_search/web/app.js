@@ -72,7 +72,6 @@ async function api(path, { method = "GET", body } = {}) {
   let data = null;
   try { data = await response.json(); } catch { data = null; }
   const code = data && data.error ? data.error.code : "";
-  if (response.status === 401 && code === "access_required") window.location.assign("/access");
   const message = data && data.error ? data.error.message : response.ok ? "" : `HTTP ${response.status}`;
   return { ok: response.ok, status: response.status, data, message, code };
 }
@@ -231,13 +230,20 @@ async function loadHealth() {
     top.className = "badge agent";
     top.textContent = h.fast_model === h.smart_model ? `${h.provider} · ${h.smart_model}` : `${h.smart_model} + ${h.fast_model}`;
     $("run-hint").textContent = `Max cost per run: $${Number(h.run_budget_usd).toFixed(2)}`;
-    if (h.public) loadQuota();
   } else {
     top.className = "badge warn";
     top.textContent = "AI not configured";
     $("plan-button").disabled = true;
     $("request-hint").textContent = "Add GEMINI_API_KEY to .env and restart to run the agents. The example works without a key.";
     $("request-hint").hidden = false;
+  }
+  if (h.public) {
+    loadQuota();
+    if (h.example_url) {
+      $("demo-example-link").href = h.example_url;
+      $("demo-example-line").hidden = false;
+      $("example-button").disabled = false;
+    }
   }
   $("coverage-sources").replaceChildren(...h.sources.map((s) => el("div", { className: "source-card" }, [
     el("div", { className: "top" }, [el("strong", { text: s.label }), badge(s.enabled ? "ok" : "neutral", s.enabled ? "on" : "needs key")]),
@@ -276,7 +282,7 @@ async function loadRuns() {
   if (!result.ok) return;
   const example = result.data.find((run) => run.example && run.status === "completed");
   state.exampleId = example ? example.id : null;
-  $("example-button").disabled = !state.exampleId;
+  $("example-button").disabled = !(state.exampleId || state.health?.example_url);
   $("runs-count").textContent = String(result.data.length);
   $("runs").replaceChildren(...result.data.map((run) => {
     const right = el("span", { className: "row tight" }, [
@@ -292,6 +298,95 @@ async function loadRuns() {
   }));
 }
 
+// ---------------------------------------------------------------- access on demand
+
+let pendingDemoAction = null;
+let demoWidget = null;
+let turnstileLoaded = null;
+let unlockingDemo = false;
+
+function setDemoError(message) {
+  const error = $("demo-access-error");
+  error.textContent = message;
+  error.hidden = !message;
+}
+
+function loadTurnstile() {
+  if (!turnstileLoaded) {
+    turnstileLoaded = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      script.onload = () => window.turnstile ? window.turnstile.ready(resolve) : reject(new Error("Turnstile unavailable"));
+      script.onerror = () => {
+        script.remove();
+        reject(new Error("Turnstile unavailable"));
+      };
+      document.head.append(script);
+    }).catch((error) => {
+      turnstileLoaded = null;
+      throw error;
+    });
+  }
+  return turnstileLoaded;
+}
+
+async function askForDemoCode(resume) {
+  const dialog = $("demo-access");
+  if (dialog.open) return;
+  pendingDemoAction = resume;
+  setDemoError("");
+  $("demo-continue").disabled = true;
+  dialog.showModal();
+  try {
+    await loadTurnstile();
+    if (!dialog.open || pendingDemoAction !== resume || demoWidget !== null) return;
+    demoWidget = window.turnstile.render("#demo-check", {
+      sitekey: $("demo-check").dataset.sitekey,
+      size: "flexible",
+      callback: () => { $("demo-continue").disabled = unlockingDemo; setDemoError(""); },
+      "expired-callback": () => { $("demo-continue").disabled = true; },
+      "error-callback": () => {
+        $("demo-continue").disabled = true;
+        setDemoError("Verification didn’t load. Close this window and submit your query again to retry.");
+      },
+    });
+  } catch {
+    if (dialog.open && pendingDemoAction === resume) {
+      setDemoError("Verification didn’t load. Close this window and submit your query again to retry.");
+    }
+  }
+}
+
+async function unlockDemo(event) {
+  event.preventDefault();
+  const resume = pendingDemoAction;
+  const button = $("demo-continue");
+  if (!resume || demoWidget === null || button.disabled || unlockingDemo) return;
+  const code = $("demo-code").value.trim();
+  const token = window.turnstile.getResponse(demoWidget);
+  if (!code || !token) { setDemoError("Enter your CV access code and complete verification."); return; }
+  unlockingDemo = true;
+  button.disabled = true;
+  setDemoError("");
+  const result = await api("/v1/access", { method: "POST", body: { code, token } });
+  unlockingDemo = false;
+  // If the visitor cancelled during verification, don't run the query.
+  if (pendingDemoAction !== resume || !$("demo-access").open) {
+    if (demoWidget !== null && window.turnstile.getResponse(demoWidget)) button.disabled = false;
+    return;
+  }
+  if (!result.ok) {
+    window.turnstile.reset(demoWidget);
+    setDemoError(result.message);
+    return;
+  }
+  pendingDemoAction = null;
+  $("demo-access").close();
+  loadQuota();
+  loadRuns();
+  await resume();
+}
+
 // ---------------------------------------------------------------- plan
 
 async function draftPlan(event) {
@@ -299,12 +394,31 @@ async function draftPlan(event) {
   const request = $("request").value.trim();
   if (request.length < 10) { showError("Describe the data you need in a sentence or two."); return; }
   const button = $("plan-button");
+  if (button.disabled) return;
+  button.disabled = true;
+  showError("");
+  // Don't send the visitor's query before the server confirms their session.
+  if ($("demo-check").dataset.sitekey) {
+    const session = await api("/v1/me");
+    if (!session.ok) {
+      button.disabled = false;
+      if (session.code === "access_required") askForDemoCode(() => submitPlan(request));
+      else showError(session.message, session.code);
+      return;
+    }
+  }
+  await submitPlan(request);
+}
+
+async function submitPlan(request) {
+  const button = $("plan-button");
   button.disabled = true;
   button.textContent = "Parser agent thinking…";
   showError("");
   const result = await api("/v1/plan", { method: "POST", body: { request } });
   button.disabled = false;
   button.textContent = "Draft plan";
+  if (result.code === "access_required") { askForDemoCode(() => submitPlan(request)); return; }
   if (!result.ok) { showError(result.message, result.code); return; }
   state.plan = result.data.plan;
   state.request = request;
@@ -353,11 +467,16 @@ async function runPlan() {
     variables: state.plan.variables.filter((v) => chosen.has(v.slug) || v.status !== "active"),
   };
   if (!plan.variables.some((v) => v.status === "active")) { showError("Select at least one variable to collect."); return; }
+  await submitRun({ request: state.request, plan });
+}
+
+async function submitRun(body) {
   const button = $("run-button");
   button.disabled = true;
   showError("");
-  const result = await api("/v1/runs", { method: "POST", body: { request: state.request, plan } });
+  const result = await api("/v1/runs", { method: "POST", body });
   button.disabled = false;
+  if (result.code === "access_required") { askForDemoCode(() => submitRun(body)); return; }
   if (!result.ok) { showError(result.message, result.code); return; }
   openRun(result.data.id, true);
 }
@@ -533,7 +652,10 @@ document.addEventListener("DOMContentLoaded", () => {
   loadExamples();
   loadRuns();
   $("example-button").addEventListener("click", () => {
-    if (!state.exampleId) return;
+    if (!state.exampleId) {
+      if (state.health?.example_url) window.location.assign(state.health.example_url);
+      return;
+    }
     $("request-card").hidden = true;
     $("plan-card").hidden = true;
     openRun(state.exampleId, true);
@@ -553,7 +675,23 @@ document.addEventListener("DOMContentLoaded", () => {
     $("request").focus({ preventScroll: true });
   });
   $("request-form").addEventListener("submit", draftPlan);
-  $("request").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) $("request-form").requestSubmit(); });
+  $("request").addEventListener("keydown", (event) => {
+    // Shift+Enter still inserts a newline, including for multilingual input.
+    if (event.key !== "Enter" || event.shiftKey || event.isComposing || event.keyCode === 229) return;
+    event.preventDefault();
+    if (!event.repeat) $("request-form").requestSubmit();
+  });
+  $("demo-access-form").addEventListener("submit", unlockDemo);
+  $("demo-cancel").addEventListener("click", () => $("demo-access").close());
+  $("demo-access").addEventListener("close", () => {
+    if ($("demo-access").open) return;
+    pendingDemoAction = null;
+    $("demo-access-form").reset();
+    if (demoWidget !== null) {
+      window.turnstile.remove(demoWidget);
+      demoWidget = null;
+    }
+  });
   $("run-button").addEventListener("click", runPlan);
   $("chart-variable").addEventListener("change", (e) => { state.chartVar = e.target.value; renderResults(); });
 });

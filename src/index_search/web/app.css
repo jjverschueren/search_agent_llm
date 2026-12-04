@@ -294,3 +294,18 @@ footer { text-align: center; color: var(--muted); font-size: 0.8rem; padding: 24
 .coverage-notes p, .coverage-notes ul { margin: 0; }
 .coverage-notes ul { padding-left: 18px; }
 .link-button { border: none; background: none; padding: 0; color: inherit; text-decoration: underline; font-weight: 600; cursor: pointer; }
+
+/* Access is requested only when a visitor submits a live query. */
+.access-dialog {
+  margin: auto;
+  width: min(460px, calc(100% - 24px));
+  max-width: none;
+  max-height: calc(100% - 24px);
+  overflow: auto;
+  color: inherit;
+}
+.access-dialog::backdrop { background: rgb(0 0 0 / 55%); }
+.access-dialog form { display: grid; gap: 10px; }
+.access-dialog .row { justify-content: flex-end; flex-wrap: wrap; }
+.access-dialog input { min-width: 0; width: 100%; }
+.access-dialog #demo-check { margin-inline: -4px; min-height: 65px; }

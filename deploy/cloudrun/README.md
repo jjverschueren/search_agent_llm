@@ -236,7 +236,9 @@ Alternativa por consola: `deploy/cloudrun/wrangler.toml` (`npx wrangler secret p
 ## 9. Probar
 
 1. Abre https://demo.jjverschueren.com: debe aparecer la página de código.
-2. Entra con un código, pide un plan y una ejecución; descarga el Excel.
+2. Abre la demo sin código y escribe una consulta. Al pulsar Enter o **Draft plan**,
+   comprueba que aparece el aviso del CV. Ingresa un código válido y verifica que
+   la consulta original genera un plan; ejecuta el plan y descarga el Excel.
 3. En una ventana privada, entra con otro código: en "Previous runs" solo
    debe verse el ejemplo, no la ejecución anterior.
 
