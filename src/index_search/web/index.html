@@ -4,38 +4,42 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Index Search · Build a dataset</title>
+  <meta name="description" content="Turn a data request into an Excel dataset with sources and quality checks. A working project by Juan Verschueren.">
   <link rel="stylesheet" href="/ui/app.css">
+  <link rel="stylesheet" href="/ui/demo.css">
   <script src="/ui/app.js" defer></script>
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
       <span class="logo" aria-hidden="true">IS</span>
-      <h1>Index Search</h1>
+      <div><h1>Index Search</h1><a class="author" href="https://jjverschueren.com" target="_blank" rel="noopener">by Juan Verschueren</a></div>
     </div>
     <div class="topbar-meta">
+      <a href="#build-note" id="build-link">Behind the build</a>
       <button type="button" id="new-button" class="link-button" hidden>New request</button>
       <a href="/docs" target="_blank" rel="noopener" hidden>API</a>
     </div>
   </header>
 
   <main>
+    <div id="request-view" class="request-layout">
     <section class="card request-card" id="request-card" aria-labelledby="request-title">
-      <p class="eyebrow">Public data, ready for analysis</p>
+      <p class="eyebrow">Ask a question. Build a dataset.</p>
       <h2 id="request-title">What data do you need?</h2>
-      <p class="lead">Describe the countries, indicators and years. Get an Excel file with sources and quality checks.</p>
+      <p class="lead">Find economic data across public sources. Get an Excel dataset you can trace back to the original series.</p>
       <form id="request-form">
         <textarea id="request" rows="4" minlength="10" maxlength="4000" aria-label="What data do you need?" aria-describedby="request-help" required
           placeholder="e.g. GDP growth for Chile and Peru, 2015–2024"></textarea>
-        <p class="hint" id="request-help">Enter to continue · Shift+Enter for a new line. You can review the plan before collecting data.</p>
+        <p class="hint" id="request-help">You’ll be asked for the code from my CV when you submit. Review the plan before collecting data.</p>
         <div class="row between request-actions">
           <button type="submit" id="plan-button" class="primary" disabled>Create a plan</button>
-          <button type="button" id="example-button" class="link-button" disabled>View a completed example</button>
+          <button type="button" id="example-button" class="link-button" disabled>Explore a real result</button>
         </div>
         <p class="hint" id="request-hint" hidden></p>
       </form>
       <div class="suggestions">
-        <p class="hint">Or start with an example</p>
+        <p class="hint">Try a starting point</p>
         <div class="chips" id="examples" aria-label="Example requests"></div>
       </div>
       <details class="coverage" id="coverage">
@@ -65,6 +69,22 @@
         </div>
       </details>
     </section>
+
+    <aside class="sample-card" id="sample-card" aria-labelledby="sample-title" hidden>
+      <p class="eyebrow">A real run · No code needed</p>
+      <h2 id="sample-title">From question to workbook.</h2>
+      <p id="sample-description" class="hint"></p>
+      <div class="sheet-preview">
+        <div class="sheet-heading"><span class="file-mark" aria-hidden="true">X</span><strong>panel.xlsx</strong><span id="sample-shape"></span></div>
+        <div class="table-wrap"><table id="sample-table" aria-label="Sample from the recorded workbook"></table></div>
+        <p class="sheet-caption" id="sample-caption"></p>
+      </div>
+      <div class="sample-metrics" id="sample-metrics"></div>
+      <p class="hint">Measured on this saved run. Includes missing-data and quality notes.</p>
+      <button type="button" id="sample-open" class="secondary">Explore this result</button>
+      <a id="sample-download" class="ghost-link" href="/v1/example/files/panel.xlsx" download>Download the example Excel</a>
+    </aside>
+    </div>
 
     <div id="error" class="banner error" role="alert" hidden></div>
 
@@ -134,18 +154,21 @@
         <p id="progress-message" class="hint" role="status" aria-live="polite"></p>
       </div>
       <p id="result-summary" class="hint"></p>
-      <div id="run-note" class="banner warn" role="status" hidden></div>
-    <!-- Results -->
-    <section id="results-card" aria-label="Dataset results" hidden>
-      <div class="row result-actions">
+      <div class="row result-actions" id="result-actions" hidden>
         <div class="downloads" id="downloads"></div>
         <button type="button" id="another-request" class="link-button">Start another request</button>
       </div>
+      <div class="result-metrics" id="result-metrics" hidden></div>
+      <div id="run-note" class="banner warn" role="status" hidden></div>
+    <!-- Results -->
+    <section id="results-card" aria-label="Dataset results" hidden>
       <p id="result-sources" class="hint"></p>
 
       <div class="chart-head">
+        <label for="chart-variable">Explore an indicator</label>
         <select id="chart-variable" aria-label="Variable to chart"></select>
       </div>
+      <p class="hint" id="chart-context"></p>
       <div id="chart"></div>
 
       <h3>Data preview</h3>
@@ -199,8 +222,19 @@
       <summary>Previous runs (<span id="runs-count">0</span>)</summary>
       <ol id="runs" class="runs"></ol>
     </details>
+    <details class="build-note" id="build-note">
+      <summary>Built end to end by Juan Verschueren <span>How the system works</span></summary>
+      <p class="build-intro">I built Index Search to connect a research question to a usable dataset: source discovery, validation, an API and the interface you’re using.</p>
+      <div class="build-grid">
+        <div><h3>AI finds the right series</h3><p>Agents search real catalogs. A series selection must match a catalog result before it can be used.</p></div>
+        <div><h3>Python retrieves the numbers</h3><p>Source APIs supply the observations. Python aligns time periods, builds the workbook and records the transformations.</p></div>
+        <div><h3>Quality is visible</h3><p>Identity checks, sample re-downloads and anomaly screens surface missing data and limitations alongside the result.</p></div>
+      </div>
+      <p class="build-stack">Python · FastAPI · Gemini · Cloud Run · HTML/CSS/JavaScript</p>
+      <a href="https://github.com/jjverschueren/search_agent_llm" target="_blank" rel="noopener">Explore the code on GitHub</a>
+    </details>
   </main>
 
-  <footer>Index Search · Public data to Excel</footer>
+  <footer><span>Built by <a href="https://jjverschueren.com" target="_blank" rel="noopener">Juan Verschueren</a></span><a href="mailto:jjverschueren@uc.cl?subject=Index%20Search">Let’s talk</a></footer>
 </body>
 </html>

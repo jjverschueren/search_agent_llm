@@ -26,7 +26,7 @@ const FILE_LABEL = {
   "report.md": "report.md",
 };
 
-const state = { health: null, plan: null, request: "", runId: null, run: null, timer: null, chartVar: null, exampleId: null, viewVersion: 0, chartVersion: 0, chartData: null };
+const state = { health: null, plan: null, request: "", runId: null, run: null, timer: null, chartVar: null, exampleId: null, sample: null, recorded: false, viewVersion: 0, chartVersion: 0, chartData: null };
 
 // ---------------------------------------------------------------- helpers
 
@@ -267,8 +267,12 @@ async function loadQuota() {
 async function loadExamples() {
   const result = await api("/v1/examples");
   if (!result.ok) return;
-  $("examples").replaceChildren(...result.data.slice(1, 4).map((example) => {
-    const chip = el("button", { className: "chip", text: example.title, title: example.request });
+  const featured = result.data.filter((example) => example.demo_title);
+  $("examples").replaceChildren(...(featured.length ? featured : result.data).slice(0, 3).map((example) => {
+    const chip = el("button", { className: "chip", title: example.request }, [
+      el("strong", { text: example.demo_title || example.title }),
+      example.demo_description ? el("span", { text: example.demo_description }) : null,
+    ]);
     chip.type = "button";
     chip.addEventListener("click", () => { $("request").value = example.request; $("request").focus(); });
     return chip;
@@ -280,10 +284,11 @@ async function loadRuns() {
   if (!result.ok) return;
   const example = result.data.find((run) => run.example && run.status === "completed");
   state.exampleId = example ? example.id : null;
-  $("example-button").disabled = !(state.exampleId || state.health?.example_url);
-  $("runs-box").hidden = result.data.length === 0;
-  $("runs-count").textContent = String(result.data.length);
-  $("runs").replaceChildren(...result.data.map((run) => {
+  $("example-button").disabled = !(state.sample || state.exampleId || state.health?.example_url);
+  const personal = result.data.filter((run) => !run.example);
+  $("runs-box").hidden = personal.length === 0;
+  $("runs-count").textContent = String(personal.length);
+  $("runs").replaceChildren(...personal.map((run) => {
     const right = el("span", { className: "row tight" }, [
       run.example ? badge("agent", "example") : null,
       badge(RUN_STATUS[run.status] || "neutral", `${run.status}${run.variables ? ` · ${run.accepted}/${run.variables} series` : ""}`),
@@ -295,6 +300,81 @@ async function loadRuns() {
     button.addEventListener("click", () => openRun(run.id, true));
     return el("li", {}, [button]);
   }));
+}
+
+// A visitor can inspect the bundled example without unlocking or spending a run.
+function fileURL(run, name) {
+  const base = state.recorded ? "/v1/example" : `/v1/runs/${encodeURIComponent(run.id)}`;
+  return `${base}/files/${encodeURIComponent(name)}`;
+}
+
+function elapsed(run) {
+  if (!run.finished_at) return "—";
+  const seconds = (new Date(run.finished_at) - new Date(run.created_at)) / 1000;
+  return Number.isFinite(seconds) && seconds >= 0 ? `${Math.round(seconds)} s` : "—";
+}
+
+function costLabel(run) {
+  return run.budget?.estimated ? "estimated AI cost" : "AI cost";
+}
+
+function costValue(run) {
+  const value = run.budget?.spent_usd;
+  return typeof value === "number" && Number.isFinite(value) ? `$${value.toFixed(2)}` : "—";
+}
+
+async function loadSample() {
+  const result = await api("/v1/example");
+  if (!result.ok) return;
+  state.sample = result.data;
+  const { state: run, preview } = result.data;
+  $("sample-card").hidden = false;
+  $("request-view").classList.add("has-sample");
+  $("example-button").disabled = false;
+  $("sample-description").textContent = run.title;
+  $("sample-shape").textContent = `${preview.panel.total} rows × ${Math.max(0, preview.panel.header.length - 1)} columns`;
+  const dict = preview.dictionary;
+  const column = dict.header.indexOf("column");
+  const geo = dict.header.indexOf("geo");
+  const label = dict.header.indexOf("label");
+  const unit = dict.header.indexOf("unit");
+  const first = dict.rows[0];
+  // Two series of the same indicator make a legible, truthful workbook preview.
+  const selected = first ? dict.rows.filter((r) => r[column].split("__")[0] === first[column].split("__")[0]).slice(0, 2) : [];
+  const indexes = [0, ...selected.map((r) => preview.panel.header.indexOf(r[column]))];
+  const header = ["Year", ...selected.map((r) => r[geo])];
+  $("sample-table").replaceChildren(
+    el("thead", {}, [el("tr", {}, header.map((text) => el("th", { text })))]),
+    el("tbody", {}, preview.panel.rows.slice(0, 3).map((row) => el("tr", {}, indexes.map((i) => el("td", { text: i ? fmtNumber(row[i]) : row[i] }))))),
+  );
+  $("sample-caption").textContent = first ? `${first[label]} · ${first[unit]}` : "Saved workbook preview";
+  $("sample-metrics").replaceChildren(
+    stat(`${run.variables.filter((v) => v.status === "accepted").length}/${run.variables.length}`, "variables included"),
+    stat(elapsed(run), "run time"),
+    stat(costValue(run), costLabel(run)),
+  );
+  $("sample-download").hidden = !run.files.includes("panel.xlsx");
+}
+
+function openSample() {
+  if ($("request").readOnly) return;
+  if (!state.sample) {
+    if (state.exampleId) openRun(state.exampleId, true);
+    else if (state.health?.example_url) window.location.assign(state.health.example_url);
+    return;
+  }
+  clearTimeout(state.timer);
+  state.viewVersion += 1;
+  state.chartVersion += 1;
+  state.chartData = null;
+  state.chartVar = null;
+  state.recorded = true;
+  state.run = state.sample;
+  state.runId = state.sample.state.id;
+  $("technical-details").open = false;
+  showError("");
+  renderRun();
+  $("run-card").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 // ---------------------------------------------------------------- access on demand
@@ -416,6 +496,7 @@ async function submitPlan(request) {
   $("request").readOnly = true;
   $("examples").inert = true;
   $("runs-box").inert = true;
+  $("sample-card").inert = true;
   $("example-button").disabled = true;
   showError("");
   const result = await api("/v1/plan", { method: "POST", body: { request } });
@@ -424,7 +505,8 @@ async function submitPlan(request) {
   $("request").readOnly = false;
   $("examples").inert = false;
   $("runs-box").inert = false;
-  $("example-button").disabled = !(state.exampleId || state.health?.example_url);
+  $("sample-card").inert = false;
+  $("example-button").disabled = !(state.sample || state.exampleId || state.health?.example_url);
   if (result.code === "access_required") { askForDemoCode(() => submitPlan(request)); return; }
   if (!result.ok) { showError(result.message, result.code); return; }
   state.plan = result.data.plan;
@@ -514,6 +596,7 @@ async function submitRun(body) {
   $("new-button").disabled = true;
   $("plan-details").inert = true;
   $("runs-box").inert = true;
+  $("sample-card").inert = true;
   showError("");
   const result = await api("/v1/runs", { method: "POST", body });
   button.disabled = false;
@@ -522,6 +605,7 @@ async function submitRun(body) {
   $("new-button").disabled = false;
   $("plan-details").inert = false;
   $("runs-box").inert = false;
+  $("sample-card").inert = false;
   if (result.code === "access_required") { askForDemoCode(() => submitRun(body)); return; }
   if (!result.ok) { showError(result.message, result.code); return; }
   if (state.health?.public) loadQuota();
@@ -543,7 +627,9 @@ async function openRun(id, scroll) {
   const result = await api(`/v1/runs/${encodeURIComponent(id)}`);
   if (state.runId !== id || version !== state.viewVersion) return;
   if (!result.ok) { showError(result.message, result.code); return; }
+  state.recorded = false;
   state.run = result.data;
+  showError("");
   renderRun();
   loadRuns();
   if (scroll) $("run-card").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -557,7 +643,7 @@ function renderRun() {
   const running = run.status === "queued" || run.status === "running";
   const hasExcel = run.files.includes("panel.xlsx");
   const missing = run.variables.some((v) => ["unresolved", "failed", "rejected"].includes(v.status));
-  $("run-name").textContent = running ? "Building your dataset" : run.status === "failed" ? "This run could not finish" : !hasExcel ? "No dataset could be built" : missing ? "Your dataset is ready, with gaps" : "Your dataset is ready";
+  $("run-name").textContent = state.recorded ? "A real question. A usable dataset." : running ? "Building your dataset" : run.status === "failed" ? "This run could not finish" : !hasExcel ? "No dataset could be built" : missing ? "Your dataset is ready, with gaps" : "Your dataset is ready";
   $("dataset-name").textContent = run.title;
   renderProgress(run);
   renderNotices(run, state.run.preview);
@@ -567,6 +653,9 @@ function renderRun() {
 
   $("run-request").textContent = run.request.trim() || "(a reviewed plan was submitted directly)";
   renderStats(run, state.run.preview);
+  $("result-metrics").hidden = running;
+  const sourcesUsed = new Set(run.variables.filter((v) => v.status === "accepted").map((v) => v.source)).size;
+  $("result-metrics").replaceChildren(stat(elapsed(run), "run time"), stat(costValue(run), costLabel(run)), stat(sourcesUsed, "sources used"));
 
   $("stages").replaceChildren(...run.stages.map((stage) => el("li", { className: stage.status }, [
     el("div", { className: `kind ${stage.kind}`, text: stage.kind === "agent" ? "AI agent" : "Python" }),
@@ -687,11 +776,12 @@ function renderResults() {
   const preview = state.run.preview;
   const ready = preview.panel.header.length > 1;
   $("results-card").hidden = ["queued", "running"].includes(run.status) || (!ready && !preview.report && !run.files.length);
+  $("result-actions").hidden = $("results-card").hidden;
   if ($("results-card").hidden) return;
 
   const download = (name) => {
     const link = el("a", { text: FILE_LABEL[name] || name, className: name === "panel.xlsx" ? "main" : "" });
-    link.href = `/v1/runs/${encodeURIComponent(run.id)}/files/${encodeURIComponent(name)}`;
+    link.href = fileURL(run, name);
     link.setAttribute("download", `${run.id}-${name}`);
     return link;
   };
@@ -699,20 +789,6 @@ function renderResults() {
   $("other-downloads").replaceChildren(...run.files.filter((name) => name !== "panel.xlsx").map(download));
   const sources = [...new Set(run.variables.filter((v) => v.status === "accepted").map((v) => SOURCE_LABEL[v.source] || v.source))];
   $("result-sources").textContent = sources.length ? `Sources: ${sources.join(" · ")}` : "";
-
-  const panel = preview.panel;
-  const labels = Object.fromEntries(preview.dictionary.rows.map((r) => [r[preview.dictionary.header.indexOf("column")], `${r[preview.dictionary.header.indexOf("label")]} · ${r[preview.dictionary.header.indexOf("geo")]}`]));
-  $("panel-head").replaceChildren(
-    el("caption", { className: "sr-only", text: "First ten rows of the dataset" }),
-    el("thead", {}, [el("tr", {}, panel.header.map((name) => {
-      const cell = el("th", { text: labels[name] || name });
-      cell.scope = "col";
-      cell.title = name;
-      return cell;
-    }))]),
-    el("tbody", {}, panel.rows.slice(0, 10).map((row) => el("tr", {}, row.map((value, i) => el("td", { className: i ? "num" : "", text: i ? (value === "" ? "—" : fmtNumber(value)) : value }))))),
-  );
-  $("panel-shape").textContent = ready ? `Showing ${Math.min(10, panel.rows.length)} of ${panel.total} rows · all columns and source details are in the Excel file.` : "No data rows available.";
 
   // Chart: one variable at a time, one line per geography.
   const groups = {};
@@ -736,7 +812,18 @@ function renderResults() {
   }));
   $("chart").replaceChildren();
   state.chartData = null;
-  if (state.chartVar) drawChart(groups[state.chartVar]);
+  if (state.chartVar) {
+    const group = groups[state.chartVar];
+    renderDataPreview(group);
+    drawChart(group);
+    const matching = dict.rows.filter((r) => group.columns.some((c) => c.column === r[col("column")]));
+    const sourceNames = [...new Set(matching.map((r) => SOURCE_LABEL[r[col("source")]] || r[col("source")]))];
+    $("chart-context").textContent = `${sourceNames.join(" · ")} · ${group.unit} · ${run.plan.frequency}`;
+  } else {
+    $("panel-head").replaceChildren();
+    $("panel-shape").textContent = "No data rows available.";
+    $("chart-context").textContent = "";
+  }
 
   $("dictionary").replaceChildren(...dict.rows.map((row) => el("tr", {}, [
     el("td", {}, [el("code", { text: row[col("column")] })]),
@@ -755,12 +842,24 @@ function renderResults() {
   $("report").replaceChildren(...renderMarkdown(preview.report || ""));
 }
 
+function renderDataPreview(group) {
+  const panel = state.run.preview.panel;
+  const indices = [0, ...group.columns.map((c) => panel.header.indexOf(c.column))];
+  const headers = ["Period", ...group.columns.map((c) => c.geo)];
+  $("panel-head").replaceChildren(
+    el("caption", { className: "sr-only", text: `${group.label}: first ten rows` }),
+    el("thead", {}, [el("tr", {}, headers.map((text) => { const th = el("th", { text }); th.scope = "col"; return th; }))]),
+    el("tbody", {}, panel.rows.slice(0, 10).map((row) => el("tr", {}, indices.map((i) => el("td", { className: i ? "num" : "", text: row[i] === "" ? "—" : i ? fmtNumber(row[i]) : row[i] }))))),
+  );
+  $("panel-shape").textContent = `${group.label} · showing ${Math.min(10, panel.rows.length)} of ${panel.total} rows. All ${panel.header.length - 1} data columns are in the Excel file.`;
+}
+
 async function drawChart(group) {
   // The preview holds 12 rows; fetch the full panel CSV for the chart.
   const run = state.run.state;
   const version = ++state.chartVersion;
   try {
-    const response = await fetch(`/v1/runs/${encodeURIComponent(run.id)}/files/panel.csv`, { cache: "no-store" });
+    const response = await fetch(fileURL(run, "panel.csv"), { cache: "no-store" });
     if (!response.ok) throw new Error("Chart unavailable");
     const lines = (await response.text()).trim().split(/\r?\n/).map((line) => line.split(","));
     if (version !== state.chartVersion || state.runId !== run.id) return;
@@ -778,6 +877,7 @@ async function drawChart(group) {
 }
 
 function showView(view) {
+  $("request-view").hidden = view !== "request";
   $("request-card").hidden = view !== "request";
   $("plan-card").hidden = view !== "plan";
   $("run-card").hidden = view !== "run";
@@ -791,6 +891,7 @@ function newRequest(keepText = false) {
   state.chartData = null;
   state.runId = null;
   state.run = null;
+  state.recorded = false;
   state.plan = null;
   if (!keepText) $("request").value = "";
   showError("");
@@ -812,15 +913,10 @@ document.addEventListener("DOMContentLoaded", () => {
   loadHealth();
   loadExamples();
   loadRuns();
-  $("example-button").addEventListener("click", () => {
-    if (!state.exampleId) {
-      if (state.health?.example_url) window.location.assign(state.health.example_url);
-      return;
-    }
-    $("request-card").hidden = true;
-    $("plan-card").hidden = true;
-    openRun(state.exampleId, true);
-  });
+  loadSample();
+  $("example-button").addEventListener("click", openSample);
+  $("sample-open").addEventListener("click", openSample);
+  $("build-link").addEventListener("click", () => { $("build-note").open = true; });
   $("show-coverage").addEventListener("click", () => {
     newRequest(true);
     $("coverage").open = true;

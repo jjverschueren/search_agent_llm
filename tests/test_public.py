@@ -2,7 +2,9 @@
 
 import asyncio
 import json
+import shutil
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 import pytest
 from fakes import FakeSource, ScriptedLLM, plan, settings
@@ -176,6 +178,52 @@ def test_visitors_can_write_a_query_but_cannot_run_the_agents_without_a_code(dem
     access = http.get("/access")
     assert "site-key-123" in access.text and "https://example.org/projects" in access.text
     assert "https://challenges.cloudflare.com" in access.headers["content-security-policy"]
+
+
+def test_public_example_is_bundled_only_and_does_not_spend_or_expose_private_runs(demo):
+    client, config = demo
+    bundled = Path(__file__).resolve().parents[1] / "examples" / "runs"
+    shutil.copytree(bundled, config.examples_dir / "runs")
+    http = client()
+    body = http.get("/v1/example").json()
+    assert body["state"]["example"] is True
+    assert body["preview"]["panel"]["total"] > 0
+    assert "panel.xlsx" in body["state"]["files"]
+    # Even an identically named private run (and a forged example flag) cannot leak.
+    shadow = config.runs_dir / body["state"]["id"]
+    shadow.mkdir(parents=True)
+    private = {**body["state"], "request": "CONFIDENTIAL COMPANY QUESTION"}
+    (shadow / "run.json").write_text(json.dumps(private), encoding="utf-8")
+    (shadow / "panel.csv").write_text("period,private\n2024,SECRET\n", encoding="utf-8")
+    assert "CONFIDENTIAL" not in http.get("/v1/example").text
+    assert "SECRET" not in http.get("/v1/example/files/panel.csv").text
+    assert http.get("/v1/example/files/panel.xlsx").content[:2] == b"PK"
+    assert http.get("/v1/runs").status_code == 401
+    assert http.get(f"/v1/runs/{body['state']['id']}").status_code == 401
+    assert http.app.state.runtime.llm.calls == []
+    assert not http.app.state.runtime.limits.path.exists()
+
+
+def test_public_example_rejects_untrusted_requests_and_non_deliverable_files(demo):
+    client, config = demo
+    bundled = Path(__file__).resolve().parents[1] / "examples" / "runs"
+    shutil.copytree(bundled, config.examples_dir / "runs")
+    http = client()
+    for path in ("/v1/example", "/v1/example/files/panel.xlsx"):
+        assert client(headers={}).get(path).status_code == 403
+        assert http.get(path, headers={"Origin": "https://evil.test"}).status_code == 403
+    for name in ("run.json", ".env", "..%2F.env", "private.xlsx"):
+        assert http.get(f"/v1/example/files/{name}").status_code == 404
+
+
+def test_example_does_not_fall_back_to_private_runs(demo):
+    client, config = demo
+    private = RunStore(config).create(plan(), "Private company request")
+    private.status, private.example = "completed", True
+    RunStore(config).save(private)
+    http = client()
+    assert http.get("/v1/example").status_code == 404
+    assert http.get("/v1/example/files/panel.xlsx").status_code == 404
     refused = http.get("/v1/runs")
     assert refused.status_code == 401
     assert refused.json()["error"]["code"] == "access_required"

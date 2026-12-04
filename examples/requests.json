@@ -5,15 +5,21 @@
   },
   {
     "title": "IMF growth forecasts, Latin America",
-    "request": "Real GDP growth for Chile, Peru, Brazil and Mexico from 2015 to 2029, including IMF forecasts."
+    "request": "Real GDP growth for Chile, Peru, Brazil and Mexico from 2015 to 2029, including IMF forecasts.",
+    "demo_title": "Compare economic growth",
+    "demo_description": "Chile, Peru, Brazil & Mexico · IMF"
   },
   {
     "title": "Ageing and health spending",
-    "request": "Population aged 65 and over and current health expenditure as % of GDP for Chile, Japan and the USA, 2010-2023."
+    "request": "Population aged 65 and over and current health expenditure as % of GDP for Chile, Japan and the USA, 2010-2023.",
+    "demo_title": "Explore ageing & health",
+    "demo_description": "Chile, Japan & US · World Bank"
   },
   {
     "title": "Chile iodine exports",
-    "request": "Iodine exports in kg (HS 280120) for Chile and Japan, 2015-2024."
+    "request": "Iodine exports in kg (HS 280120) for Chile and Japan, 2015-2024.",
+    "demo_title": "Track iodine exports",
+    "demo_description": "Chile & Japan · UN Comtrade"
   },
   {
     "title": "Iodine demand drivers in pharmaceuticals",
