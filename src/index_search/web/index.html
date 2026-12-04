@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Index Search · Build a dataset</title>
+  <title>Index Search · Multi-agent data pipeline</title>
   <link rel="stylesheet" href="/ui/app.css">
   <script src="/ui/app.js" defer></script>
 </head>
@@ -14,30 +14,41 @@
       <h1>Index Search</h1>
     </div>
     <div class="topbar-meta">
-      <button type="button" id="new-button" class="link-button" hidden>New request</button>
-      <a href="/docs" target="_blank" rel="noopener" hidden>API</a>
+      <span id="engine-badge" class="badge neutral">Connecting…</span>
+      <a href="/docs" target="_blank" rel="noopener">API</a>
     </div>
   </header>
 
   <main>
-    <section class="card request-card" id="request-card" aria-labelledby="request-title">
-      <p class="eyebrow">Public data, ready for analysis</p>
+    <section class="hero" aria-labelledby="hero-title">
+      <p class="eyebrow">Multi-agent data pipeline for demand modeling</p>
+      <h2 id="hero-title">From a research question to a validated, analysis-ready dataset.</h2>
+      <p class="lead">Index Search automates the most time-consuming part of building demand and forecasting models: sourcing, reconciling and validating time series from public statistical databases. Describe the variables you need in plain English. Specialised AI agents identify the right series across the World Bank, Eurostat, UN Comtrade, the IMF and FRED, while deterministic code retrieves, verifies and harmonises every value into a documented panel.</p>
+      <div class="row">
+        <button type="button" id="new-button" class="primary">New request</button>
+        <button type="button" id="example-button" disabled>View example</button>
+      </div>
+      <ol class="how">
+        <li><span class="how-n">1</span><strong>Plan</strong><span>AI reads your request</span></li>
+        <li><span class="how-n">2</span><strong>Search</strong><span>AI agents pick the series</span></li>
+        <li><span class="how-n">3</span><strong>Check</strong><span>Every value verified 3 ways</span></li>
+        <li><span class="how-n">4</span><strong>Deliver</strong><span>Excel file + report</span></li>
+      </ol>
+    </section>
+
+    <!-- New request -->
+    <section class="card" id="request-card" aria-labelledby="request-title">
       <h2 id="request-title">What data do you need?</h2>
-      <p class="lead">Describe the countries, indicators and years. Get an Excel file with sources and quality checks.</p>
       <form id="request-form">
-        <textarea id="request" rows="4" minlength="10" maxlength="4000" aria-label="What data do you need?" aria-describedby="request-help" required
-          placeholder="e.g. GDP growth for Chile and Peru, 2015–2024"></textarea>
-        <p class="hint" id="request-help">Enter to continue · Shift+Enter for a new line. You can review the plan before collecting data.</p>
-        <div class="row between request-actions">
-          <button type="submit" id="plan-button" class="primary" disabled>Create a plan</button>
-          <button type="button" id="example-button" class="link-button" disabled>View a completed example</button>
+        <textarea id="request" rows="3" maxlength="4000" aria-label="What data do you need?" required
+          placeholder="e.g. Monthly US and EU pharmaceutical production, 2018-2024"></textarea>
+        <div class="chips" id="examples" aria-label="Example requests"></div>
+        <div class="row between">
+          <div id="sources" class="sources-strip" aria-label="Data sources"></div>
+          <button type="submit" id="plan-button" class="primary">Draft plan</button>
         </div>
         <p class="hint" id="request-hint" hidden></p>
       </form>
-      <div class="suggestions">
-        <p class="hint">Or start with an example</p>
-        <div class="chips" id="examples" aria-label="Example requests"></div>
-      </div>
       <details class="coverage" id="coverage">
         <summary>What data can I ask for?</summary>
         <div class="coverage-grid" id="coverage-sources"></div>
@@ -86,24 +97,21 @@
 
     <!-- Plan review -->
     <section class="card" id="plan-card" aria-labelledby="plan-title" hidden>
-      <p class="eyebrow">Review before you run</p>
-      <h2 id="plan-title">Your dataset</h2>
+      <div class="card-head">
+        <h2 id="plan-title">Check the plan</h2>
+        <span id="plan-cost" class="badge neutral"></span>
+      </div>
       <p class="plan-name" id="plan-name"></p>
-      <p class="plan-overview" id="plan-overview"></p>
-      <ul class="plan-variables" id="plan-variables"></ul>
-      <div class="banner warn" id="plan-warnings" hidden></div>
-      <p class="banner warn" id="plan-empty" hidden>None of the requested data can be collected from the available sources. Try different indicators, countries or years. <button type="button" id="show-coverage" class="link-button">See what data is available</button></p>
-      <details class="more" id="plan-details">
-        <summary>Edit details</summary>
-        <p class="hint" id="plan-summary"></p>
+      <p class="hint" id="plan-summary"></p>
+      <p class="banner warn" id="plan-empty" hidden>None of the requested data can be collected from the available sources. The reason is shown under each variable; try rephrasing (for example annual instead of monthly, or a specific country). <button type="button" id="show-coverage" class="link-button">See what data is available</button></p>
       <div class="row window">
-        <label>From <input type="number" id="start-year" min="1960" max="2035" required></label>
-        <label>To <input type="number" id="end-year" min="1960" max="2035" required></label>
+        <label>From <input type="number" id="start-year" min="1960" max="2035"></label>
+        <label>To <input type="number" id="end-year" min="1960" max="2035"></label>
         <label>Frequency
           <select id="frequency">
-            <option value="annual">Annual</option>
-            <option value="quarterly">Quarterly</option>
-            <option value="monthly">Monthly</option>
+            <option value="annual">annual</option>
+            <option value="quarterly">quarterly</option>
+            <option value="monthly">monthly</option>
           </select>
         </label>
       </div>
@@ -113,51 +121,51 @@
           <tbody id="plan-rows"></tbody>
         </table>
       </div>
-        <p class="hint" id="plan-cost"></p>
-      </details>
       <div class="row between">
-        <button type="button" id="run-button" class="primary">Build dataset</button>
-        <button type="button" id="edit-request" class="link-button">Edit my request</button>
+        <p class="hint" id="run-hint"></p>
+        <button type="button" id="run-button" class="primary">Run the agents</button>
       </div>
-      <p class="hint" id="run-hint">You can follow progress while we find and check the data.</p>
     </section>
 
-    <!-- Progress and results share one view; technical details stay below the output. -->
+    <!-- Run -->
     <section class="card" id="run-card" aria-labelledby="run-name" hidden>
       <div class="card-head">
-        <h2 id="run-name">Building your dataset</h2>
+        <h2 id="run-name">Run</h2>
         <span id="run-badge" class="badge neutral"></span>
       </div>
-      <p id="dataset-name" class="plan-name"></p>
-      <div id="progress-area">
-        <ol class="progress-steps" id="progress-steps" aria-label="Dataset progress"></ol>
-        <p id="progress-message" class="hint" role="status" aria-live="polite"></p>
+      <div class="question-box">
+        <p class="eyebrow">Question</p>
+        <p id="run-request" class="question"></p>
       </div>
-      <p id="result-summary" class="hint"></p>
-      <div id="run-note" class="banner warn" role="status" hidden></div>
+      <div class="stats" id="run-stats"></div>
+      <p class="small" id="run-note"></p>
+
+      <h3>How the agents worked <span class="legend"><span class="dot agent"></span>AI <span class="dot script"></span>Python</span></h3>
+      <ol class="stages" id="stages"></ol>
+      <h3>Variables</h3>
+      <div class="var-grid" id="var-grid"></div>
+      <details class="log" id="log-box">
+        <summary>Agent log (<span id="log-count">0</span>)</summary>
+        <ol id="log" class="log-list"></ol>
+      </details>
+    </section>
+
     <!-- Results -->
-    <section id="results-card" aria-label="Dataset results" hidden>
-      <div class="row result-actions">
+    <section class="card" id="results-card" aria-labelledby="results-title" hidden>
+      <div class="card-head">
+        <h2 id="results-title">Result</h2>
         <div class="downloads" id="downloads"></div>
-        <button type="button" id="another-request" class="link-button">Start another request</button>
       </div>
-      <p id="result-sources" class="hint"></p>
 
       <div class="chart-head">
         <select id="chart-variable" aria-label="Variable to chart"></select>
       </div>
       <div id="chart"></div>
 
-      <h3>Data preview</h3>
-      <div class="table-wrap" tabindex="0" role="region" aria-label="Data preview, scroll for more columns">
-        <table id="panel-head"><caption class="sr-only">First ten rows of the dataset</caption></table>
-      </div>
+      <p class="prompt mono">&gt;&gt;&gt; panel.head(10)</p>
+      <pre class="raw" id="panel-head"></pre>
       <p class="small" id="panel-shape"></p>
 
-      <details class="more">
-        <summary>More downloads</summary>
-        <div class="downloads" id="other-downloads"></div>
-      </details>
       <details class="more">
         <summary>Report</summary>
         <article id="report" class="report"></article>
@@ -177,30 +185,12 @@
       </details>
     </section>
 
-      <details class="more" id="technical-details">
-        <summary>See technical details</summary>
-        <div class="question-box">
-          <p class="eyebrow">Original request</p>
-          <p id="run-request" class="question"></p>
-        </div>
-        <div class="stats" id="run-stats"></div>
-        <h3>How the agents worked</h3>
-        <ol class="stages" id="stages"></ol>
-        <h3>Variables and checks</h3>
-        <div class="var-grid" id="var-grid"></div>
-        <details class="log" id="log-box">
-          <summary>Agent log (<span id="log-count">0</span>)</summary>
-          <ol id="log" class="log-list"></ol>
-        </details>
-      </details>
-    </section>
-
-    <details class="card runs-box" id="runs-box" hidden>
+    <details class="card runs-box" id="runs-box">
       <summary>Previous runs (<span id="runs-count">0</span>)</summary>
       <ol id="runs" class="runs"></ol>
     </details>
   </main>
 
-  <footer>Index Search · Public data to Excel</footer>
+  <footer>Data: World Bank · Eurostat · UN Comtrade · IMF · FRED</footer>
 </body>
 </html>
