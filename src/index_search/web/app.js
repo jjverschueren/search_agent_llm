@@ -395,7 +395,9 @@ function loadTurnstile() {
     turnstileLoaded = new Promise((resolve, reject) => {
       const script = document.createElement("script");
       script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-      script.onload = () => window.turnstile ? window.turnstile.ready(resolve) : reject(new Error("Turnstile unavailable"));
+      // The native load event means the API is ready. turnstile.ready() rejects
+      // dynamically loaded async scripts and would leave this promise pending.
+      script.onload = () => window.turnstile ? resolve() : reject(new Error("Turnstile unavailable"));
       script.onerror = () => {
         script.remove();
         reject(new Error("Turnstile unavailable"));
