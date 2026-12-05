@@ -32,9 +32,9 @@
         <textarea id="request" rows="4" minlength="10" maxlength="4000" aria-label="What data do you need?" aria-describedby="request-help" required
           placeholder="e.g. GDP growth for Chile and Peru, 2015–2024"></textarea>
         <p class="hint" id="request-help">You’ll be asked for the code from my CV when you submit. Review the plan before collecting data.</p>
-        <div class="row between request-actions">
+        <div class="row request-actions">
           <button type="submit" id="plan-button" class="primary" disabled>Create a plan</button>
-          <button type="button" id="example-button" class="link-button" disabled>Explore a real result</button>
+          <button type="button" id="example-button" class="secondary" aria-expanded="false" aria-controls="run-card" disabled>Show example</button>
         </div>
         <p class="hint" id="request-hint" hidden></p>
       </form>
@@ -81,8 +81,10 @@
       </div>
       <div class="sample-metrics" id="sample-metrics"></div>
       <p class="hint">Measured on this saved run. Includes missing-data and quality notes.</p>
-      <button type="button" id="sample-open" class="secondary">Explore this result</button>
-      <a id="sample-download" class="ghost-link" href="/v1/example/files/panel.xlsx" download>Download the example Excel</a>
+      <div class="row sample-actions">
+        <button type="button" id="sample-open" class="secondary">Explore this result</button>
+        <a id="sample-download" class="ghost-link" href="/v1/example/files/panel.xlsx" download>Download the example Excel</a>
+      </div>
     </aside>
     </div>
 
@@ -149,11 +151,16 @@
         <span id="run-badge" class="badge neutral"></span>
       </div>
       <p id="dataset-name" class="plan-name"></p>
+      <div class="question-box" id="run-question-box">
+        <p class="eyebrow">Question asked</p>
+        <p id="run-request" class="question"></p>
+      </div>
       <div id="progress-area">
         <ol class="progress-steps" id="progress-steps" aria-label="Dataset progress"></ol>
         <p id="progress-message" class="hint" role="status" aria-live="polite"></p>
       </div>
       <p id="result-summary" class="hint"></p>
+      <div id="result-sources" class="source-pills" aria-label="Data sources used" hidden></div>
       <div class="row result-actions" id="result-actions" hidden>
         <div class="downloads" id="downloads"></div>
         <button type="button" id="another-request" class="link-button">Start another request</button>
@@ -162,8 +169,6 @@
       <div id="run-note" class="banner warn" role="status" hidden></div>
     <!-- Results -->
     <section id="results-card" aria-label="Dataset results" hidden>
-      <p id="result-sources" class="hint"></p>
-
       <div class="chart-head">
         <label for="chart-variable">Explore an indicator</label>
         <select id="chart-variable" aria-label="Variable to chart"></select>
@@ -201,13 +206,9 @@
     </section>
 
       <details class="more" id="technical-details">
-        <summary>See technical details</summary>
-        <div class="question-box">
-          <p class="eyebrow">Original request</p>
-          <p id="run-request" class="question"></p>
-        </div>
+        <summary>See how the agents worked (technical details)</summary>
         <div class="stats" id="run-stats"></div>
-        <h3>How the agents worked</h3>
+        <h3>Pipeline stages</h3>
         <ol class="stages" id="stages"></ol>
         <h3>Variables and checks</h3>
         <div class="var-grid" id="var-grid"></div>
