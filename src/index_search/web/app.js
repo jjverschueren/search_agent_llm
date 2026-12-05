@@ -503,10 +503,33 @@ async function draftPlan(event) {
   await submitPlan(request);
 }
 
+const PLAN_PHASES = [
+  "Reading your request…",
+  "Selecting official sources and geographies…",
+  "Structuring variables and frequency rules…",
+];
+let planPhaseTimer = null;
+
+function setPlanLoading(active) {
+  clearInterval(planPhaseTimer);
+  planPhaseTimer = null;
+  const button = $("plan-button");
+  button.classList.toggle("is-loading", active);
+  $("plan-loading").hidden = !active;
+  if (!active) return;
+  let step = 0;
+  $("plan-loading-text").textContent = PLAN_PHASES[0];
+  planPhaseTimer = setInterval(() => {
+    step = (step + 1) % PLAN_PHASES.length;
+    $("plan-loading-text").textContent = PLAN_PHASES[step];
+  }, 2200);
+}
+
 async function submitPlan(request) {
   const button = $("plan-button");
   button.disabled = true;
   button.textContent = "Creating your plan…";
+  setPlanLoading(true);
   $("request").readOnly = true;
   $("examples").inert = true;
   $("runs-box").inert = true;
@@ -514,6 +537,7 @@ async function submitPlan(request) {
   $("example-button").disabled = true;
   showError("");
   const result = await api("/v1/plan", { method: "POST", body: { request } });
+  setPlanLoading(false);
   button.disabled = false;
   button.textContent = "Create a plan";
   $("request").readOnly = false;
@@ -605,6 +629,7 @@ async function runPlan() {
 async function submitRun(body) {
   const button = $("run-button");
   button.disabled = true;
+  button.classList.add("is-loading");
   button.textContent = "Starting…";
   $("edit-request").disabled = true;
   $("new-button").disabled = true;
@@ -613,6 +638,7 @@ async function submitRun(body) {
   $("sample-card").inert = true;
   showError("");
   const result = await api("/v1/runs", { method: "POST", body });
+  button.classList.remove("is-loading");
   button.disabled = false;
   button.textContent = "Build dataset";
   $("edit-request").disabled = false;
@@ -740,9 +766,14 @@ function renderProgress(run) {
     const active = stages.some((s) => s.status === "running");
     const item = el("li", { className: done ? "done" : active ? "active" : "", text: label });
     if (active) item.setAttribute("aria-current", "step");
-    item.append(el("span", { text: done ? "Done" : active ? "In progress" : "Waiting" }));
+    item.append(el("span", { text: done ? "✓ Done" : active ? "In progress" : "Waiting" }));
     return item;
   }));
+  const latest = running && run.events.length ? run.events[run.events.length - 1] : null;
+  const elapsedSec = run.created_at ? Math.max(0, Math.round((Date.now() - Date.parse(run.created_at)) / 1000)) : 0;
+  const clock = `${Math.floor(elapsedSec / 60)}:${String(elapsedSec % 60).padStart(2, "0")}`;
+  $("progress-live").hidden = !running;
+  $("progress-live-text").textContent = latest ? `${clock} · ${latest.message}` : `${clock} · Starting agents…`;
   const found = run.variables.filter((v) => ["selected", "downloaded", "accepted"].includes(v.status)).length;
   const checked = run.variables.filter((v) => ["accepted", "rejected"].includes(v.status)).length;
   $("progress-message").textContent = run.status === "queued" ? "Starting your request…" : `${found} of ${run.variables.length} variables found · ${checked} checked. You can leave this view and return through Previous runs.`;

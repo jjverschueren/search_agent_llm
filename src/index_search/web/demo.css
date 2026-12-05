@@ -52,6 +52,76 @@
 #run-question-box { margin: 14px 0 18px; }
 .source-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 12px 0 16px; }
 .source-pills-label { font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-right: 2px; }
+
+/* Subtle loading states for Create a plan and Build dataset */
+button.is-loading { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+button.is-loading::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-top-color: currentColor;
+  animation: spin 0.75s linear infinite;
+}
+.loading-box {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  animation: fade-in 180ms ease-out;
+}
+.progress-bar {
+  position: relative;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+.progress-bar > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 38%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), var(--agent));
+  animation: slide-bar 1.35s ease-in-out infinite;
+}
+.loading-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--text);
+}
+#progress-live { margin: 4px 0 8px; }
+.progress-steps .active { position: relative; }
+.progress-steps .active span { display: inline-flex; align-items: center; gap: 6px; }
+.progress-steps .active span::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: pulse-dot 1.1s ease-in-out infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes slide-bar {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(300%); }
+}
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.75); }
+}
 #run-name { letter-spacing: -0.4px; }
 .result-metrics { max-width: 460px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 16px 0; margin: 20px 0; }
 .result-metrics .value { font-size: 1.45rem; }

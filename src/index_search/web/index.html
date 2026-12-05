@@ -36,6 +36,10 @@
           <button type="submit" id="plan-button" class="primary" disabled>Create a plan</button>
           <button type="button" id="example-button" class="secondary" aria-expanded="false" aria-controls="run-card" disabled>Show example</button>
         </div>
+        <div id="plan-loading" class="loading-box" role="status" aria-live="polite" hidden>
+          <div class="progress-bar" aria-hidden="true"><span></span></div>
+          <p class="loading-line"><span class="pulse" aria-hidden="true"></span><span id="plan-loading-text">Reading your request…</span></p>
+        </div>
         <p class="hint" id="request-hint" hidden></p>
       </form>
       <div class="suggestions">
@@ -156,7 +160,9 @@
         <p id="run-request" class="question"></p>
       </div>
       <div id="progress-area">
+        <div class="progress-bar" aria-hidden="true"><span></span></div>
         <ol class="progress-steps" id="progress-steps" aria-label="Dataset progress"></ol>
+        <p id="progress-live" class="loading-line" role="status" aria-live="polite" hidden><span class="pulse" aria-hidden="true"></span><span id="progress-live-text"></span></p>
         <p id="progress-message" class="hint" role="status" aria-live="polite"></p>
       </div>
       <p id="result-summary" class="hint"></p>
