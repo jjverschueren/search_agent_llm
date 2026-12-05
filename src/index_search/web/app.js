@@ -328,8 +328,9 @@ async function loadSample() {
   if (!result.ok) return;
   state.sample = result.data;
   const { state: run, preview } = result.data;
-  $("sample-card").hidden = false;
-  $("request-view").classList.add("has-sample");
+  $("sample-card").hidden = true;
+  $("example-button").setAttribute("aria-expanded", "false");
+  $("example-button").textContent = "Show example";
   $("example-button").disabled = false;
   $("sample-description").textContent = run.title;
   $("sample-shape").textContent = `${preview.panel.total} rows × ${Math.max(0, preview.panel.header.length - 1)} columns`;
@@ -354,6 +355,17 @@ async function loadSample() {
     stat(costValue(run), costLabel(run)),
   );
   $("sample-download").hidden = !run.files.includes("panel.xlsx");
+}
+
+function toggleSample() {
+  if ($("request").readOnly) return;
+  const alreadyOpen = state.recorded && !$("run-card").hidden && !$("request-view").hidden;
+  if (alreadyOpen) {
+    state.recorded = false;
+    showView("request");
+    return;
+  }
+  openSample();
 }
 
 function openSample() {
@@ -641,11 +653,12 @@ async function openRun(id, scroll) {
 
 function renderRun() {
   const run = state.run.state;
-  showView("run");
+  showView(state.recorded ? "example" : "run");
   const running = run.status === "queued" || run.status === "running";
   const hasExcel = run.files.includes("panel.xlsx");
   const missing = run.variables.some((v) => ["unresolved", "failed", "rejected"].includes(v.status));
-  $("run-name").textContent = state.recorded ? "A real question. A usable dataset." : running ? "Building your dataset" : run.status === "failed" ? "This run could not finish" : !hasExcel ? "No dataset could be built" : missing ? "Your dataset is ready, with gaps" : "Your dataset is ready";
+  $("run-name").textContent = state.recorded ? "Example run · From question to dataset" : running ? "Building your dataset" : run.status === "failed" ? "This run could not finish" : !hasExcel ? "No dataset could be built" : missing ? "Your dataset is ready, with gaps" : "Your dataset is ready";
+  $("another-request").textContent = state.recorded ? "Hide example" : "Start another request";
   $("dataset-name").textContent = run.title;
   renderProgress(run);
   renderNotices(run, state.run.preview);
@@ -790,7 +803,11 @@ function renderResults() {
   $("downloads").replaceChildren(...run.files.filter((name) => name === "panel.xlsx").map(download));
   $("other-downloads").replaceChildren(...run.files.filter((name) => name !== "panel.xlsx").map(download));
   const sources = [...new Set(run.variables.filter((v) => v.status === "accepted").map((v) => SOURCE_LABEL[v.source] || v.source))];
-  $("result-sources").textContent = sources.length ? `Sources: ${sources.join(" · ")}` : "";
+  $("result-sources").hidden = !sources.length;
+  $("result-sources").replaceChildren(
+    el("span", { className: "source-pills-label", text: "Sources used:" }),
+    ...sources.map((name) => badge("ok", name)),
+  );
 
   // Chart: one variable at a time, one line per geography.
   const groups = {};
@@ -879,11 +896,15 @@ async function drawChart(group) {
 }
 
 function showView(view) {
-  $("request-view").hidden = view !== "request";
-  $("request-card").hidden = view !== "request";
+  const showRequest = view === "request" || view === "example";
+  $("request-view").hidden = !showRequest;
+  $("request-card").hidden = !showRequest;
   $("plan-card").hidden = view !== "plan";
-  $("run-card").hidden = view !== "run";
-  $("new-button").hidden = view === "request";
+  $("run-card").hidden = view !== "run" && view !== "example";
+  $("new-button").hidden = showRequest;
+  const exampleOpen = view === "example";
+  $("example-button").setAttribute("aria-expanded", String(exampleOpen));
+  $("example-button").textContent = exampleOpen ? "Hide example" : "Show example";
 }
 
 function newRequest(keepText = false) {
@@ -916,7 +937,7 @@ document.addEventListener("DOMContentLoaded", () => {
   loadExamples();
   loadRuns();
   loadSample();
-  $("example-button").addEventListener("click", openSample);
+  $("example-button").addEventListener("click", toggleSample);
   $("sample-open").addEventListener("click", openSample);
   $("build-link").addEventListener("click", () => { $("build-note").open = true; });
   $("show-coverage").addEventListener("click", () => {
@@ -925,7 +946,7 @@ document.addEventListener("DOMContentLoaded", () => {
     $("coverage").scrollIntoView({ behavior: "smooth", block: "start" });
   });
   $("new-button").addEventListener("click", () => newRequest());
-  $("another-request").addEventListener("click", () => newRequest());
+  $("another-request").addEventListener("click", () => state.recorded ? toggleSample() : newRequest());
   $("edit-request").addEventListener("click", () => newRequest(true));
   for (const id of ["start-year", "end-year", "frequency"]) $(id).addEventListener("change", updatePlanOverview);
   $("request-form").addEventListener("submit", draftPlan);

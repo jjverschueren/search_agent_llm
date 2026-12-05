@@ -1,5 +1,5 @@
-/* The demo has two entry points: your question, or evidence from a saved run. */
-.topbar, main { max-width: 1140px; }
+/* The demo has two entry points: your question, then evidence from a saved run below. */
+.topbar, main { max-width: 960px; }
 .topbar { padding-top: 30px; padding-bottom: 20px; }
 .brand { gap: 10px; }
 .brand h1 { font-size: 1.1rem; letter-spacing: -0.3px; }
@@ -8,12 +8,13 @@
 .topbar-meta a { color: var(--muted); font-size: 0.875rem; text-decoration: none; }
 .topbar-meta a:hover { color: var(--accent); text-decoration: underline; }
 .request-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; align-items: start; }
-.request-layout.has-sample { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
 .request-card { margin: 0; padding: 30px; }
 .request-card .eyebrow { font-size: 0.75rem; letter-spacing: 1px; color: var(--accent); }
 .request-card h2 { font-size: clamp(1.65rem, 3.1vw, 2.15rem); letter-spacing: -0.8px; }
 .request-card .lead { margin: 12px 0 22px; font-size: 1rem; line-height: 1.6; }
-.request-actions { gap: 14px; }
+.request-actions { gap: 12px; align-items: center; }
+.request-actions .secondary { font-size: 0.9rem; font-weight: 600; border-color: var(--accent); color: var(--accent); background: var(--chip); padding: 10px 18px; }
+.request-actions .secondary:hover:not(:disabled) { background: var(--accent); color: var(--accent-text); }
 #request-help { font-size: 0.8rem; line-height: 1.5; }
 .chips { display: grid; grid-template-columns: 1fr; gap: 7px; }
 .chip { border: 1px solid var(--line); background: transparent; padding: 10px 12px; transition: border-color 120ms, background 120ms; }
@@ -23,7 +24,7 @@
 .chip span { margin-top: 2px; color: var(--muted); font-size: 0.8rem; }
 .suggestions { margin-top: 24px; }
 .coverage { margin-top: 20px; }
-.sample-card { border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: 12px; padding: 26px 24px; background: var(--card); min-width: 0; }
+.sample-card { border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: 12px; padding: 28px 30px; background: var(--card); min-width: 0; }
 .sample-card h2 { font-size: 1.3rem; line-height: 1.35; letter-spacing: -0.4px; }
 .sample-card .eyebrow { color: var(--muted); font-size: 0.7rem; letter-spacing: 0.7px; }
 #sample-description { margin-top: 12px; line-height: 1.5; }
@@ -37,14 +38,20 @@
 #sample-table td:not(:first-child), #sample-table th:not(:first-child) { text-align: right; }
 .sheet-caption { margin: 0; padding: 10px 12px; font-size: 0.7rem; color: var(--muted); line-height: 1.5; }
 .sample-metrics, .result-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.sample-metrics { max-width: 480px; }
 .sample-metrics .stat, .result-metrics .stat { background: transparent; border: 0; border-radius: 0; padding: 0; }
 .sample-metrics .value { font-size: 1.6rem; letter-spacing: -0.6px; }
 .sample-metrics .label { line-height: 1.4; font-size: 0.72rem; }
 .sample-card > .hint:last-of-type { margin: 18px 0; font-size: 0.75rem; line-height: 1.5; }
-.sample-card .secondary { width: 100%; font-size: 0.875rem; font-weight: 600; border-color: var(--accent); color: var(--accent); background: var(--chip); padding: 11px; }
+.sample-actions { gap: 16px; align-items: center; flex-wrap: wrap; }
+.sample-card .secondary { width: auto; font-size: 0.875rem; font-weight: 600; border-color: var(--accent); color: var(--accent); background: var(--chip); padding: 11px 22px; }
 .sample-card .secondary:hover { background: var(--accent); color: var(--accent-text); }
-#sample-download { display: block; text-align: center; margin-top: 14px; font-size: 0.8rem; text-decoration: underline; text-underline-offset: 3px; }
-#plan-card, #run-card { max-width: 920px; margin: 0 auto 20px; }
+#sample-download { font-size: 0.85rem; text-decoration: underline; text-underline-offset: 3px; }
+#plan-card, #run-card { max-width: 960px; margin: 22px auto 20px; }
+#run-card { border-top: 3px solid var(--accent); }
+#run-question-box { margin: 14px 0 18px; }
+.source-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 12px 0 16px; }
+.source-pills-label { font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-right: 2px; }
 #run-name { letter-spacing: -0.4px; }
 .result-metrics { max-width: 460px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 16px 0; margin: 20px 0; }
 .result-metrics .value { font-size: 1.45rem; }
@@ -63,14 +70,11 @@
 .build-grid p { font-size: 0.875rem; line-height: 1.6; color: var(--muted); margin: 0; }
 .build-stack { font-size: 0.8rem; color: var(--muted); margin: 22px 0 10px; }
 .build-note > a { font-size: 0.875rem; }
-footer { max-width: 1100px; margin: 0 auto; padding: 28px 20px 36px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; text-align: left; }
+footer { max-width: 960px; margin: 0 auto; padding: 28px 20px 36px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; text-align: left; }
 footer a { color: var(--muted); text-underline-offset: 3px; }
 @media (max-width: 820px) {
-  .request-layout.has-sample { grid-template-columns: minmax(0, 1fr); }
   .request-card { padding: 24px; }
   .sample-card { padding: 24px; }
-  .sample-card .sheet-preview { max-width: 460px; }
-  .sample-metrics { max-width: 460px; }
   .build-grid { grid-template-columns: 1fr; gap: 16px; }
 }
 @media (max-width: 480px) {
@@ -79,8 +83,11 @@ footer a { color: var(--muted); text-underline-offset: 3px; }
   .topbar-meta a, .topbar-meta button { font-size: 0.75rem; }
   .request-card { padding: 24px 18px; }
   .request-card h2 { font-size: 1.65rem; }
-  .request-actions { align-items: center; }
+  .request-actions { align-items: stretch; }
+  #example-button { width: 100%; }
   .sample-card { padding: 24px 20px; }
+  .sample-card .secondary { width: 100%; }
+  .sample-actions { justify-content: center; }
   .build-note summary span { display: block; margin: 6px 0 0 18px; }
   .result-metrics { gap: 10px; }
 }
