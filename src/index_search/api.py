@@ -41,7 +41,7 @@ from index_search.errors import (
     PermissionDenied,
 )
 from index_search.llm import Budget, ChatModel, LLMClient
-from index_search.pipeline import FILES, Pipeline, RunStore, now, read_csv
+from index_search.pipeline import FILES, RUN_ID, Pipeline, RunStore, now, read_csv
 from index_search.public import (
     CLIENT_IP_HEADER,
     COOKIE,
@@ -211,8 +211,7 @@ def examples(settings: Settings) -> list[dict[str, str]]:
     return [i for i in items if isinstance(i, dict) and "title" in i and "request" in i]
 
 
-def previews(runtime: Runtime, run_id: str, state: Any) -> dict[str, Any]:
-    run_dir = runtime.store.directory(run_id)
+def previews(run_dir: Path, state: RunState) -> dict[str, Any]:
     header, rows = read_csv(run_dir / "panel.csv")
     dict_header, dict_rows = read_csv(run_dir / "dictionary.csv")
     raw = {}
@@ -231,6 +230,32 @@ def previews(runtime: Runtime, run_id: str, state: Any) -> dict[str, Any]:
         "raw": raw,
         "report": report.read_text(encoding="utf-8") if report.is_file() else "",
     }
+
+
+def recorded_example(settings: Settings) -> tuple[Path, RunState]:
+    """Select only a bundled, completed example; never consult the private run store."""
+    root = settings.examples_dir / "runs"
+    for folder in sorted(root.glob("*"), reverse=True):
+        if not RUN_ID.fullmatch(folder.name) or not folder.is_dir():
+            continue
+        try:
+            state = RunState.model_validate_json((folder / "run.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if state.status == "completed" and state.id == folder.name:
+            state.example = True
+            state.files = [
+                name for name in state.files if name in FILES and (folder / name).is_file()
+            ]
+            return folder, state
+    raise NotFound("No recorded example is available")
+
+
+def allow_readonly_demo(request: Request, settings: Settings) -> None:
+    if settings.public_mode:
+        public_origin(request, settings)
+    else:
+        local_only(request)
 
 
 def create_app(
@@ -417,12 +442,24 @@ def create_app(
     @application.get("/v1/examples")
     async def list_examples(request: Request, runtime: RuntimeDep) -> list[dict[str, str]]:
         """Static prompt suggestions; opening them does not use the agents."""
-        s = runtime.settings
-        if s.public_mode:
-            public_origin(request, s)
-        else:
-            local_only(request)
-        return examples(s)
+        allow_readonly_demo(request, runtime.settings)
+        return examples(runtime.settings)
+
+    @application.get("/v1/example")
+    async def example(request: Request, runtime: RuntimeDep) -> dict[str, Any]:
+        allow_readonly_demo(request, runtime.settings)
+        folder, state = recorded_example(runtime.settings)
+        return {"state": state.model_dump(), "preview": previews(folder, state)}
+
+    @application.get("/v1/example/files/{name}")
+    async def example_file(name: str, request: Request, runtime: RuntimeDep) -> FileResponse:
+        allow_readonly_demo(request, runtime.settings)
+        if name not in FILES:
+            raise NotFound("File not found")
+        folder, state = recorded_example(runtime.settings)
+        if name not in state.files:
+            raise NotFound("File not found")
+        return FileResponse(folder / name, media_type=FILES[name], filename=f"example-{name}")
 
     @api.post("/plan")
     async def plan(body: PlanRequest, runtime: RuntimeDep, caller: CallerDep) -> dict[str, Any]:
@@ -492,7 +529,10 @@ def create_app(
         state = runtime.store.load(run_id)
         if not caller.can_see(runtime, state):
             raise NotFound("Run not found")
-        return {"state": state.model_dump(), "preview": previews(runtime, run_id, state)}
+        return {
+            "state": state.model_dump(),
+            "preview": previews(runtime.store.directory(run_id), state),
+        }
 
     @api.get("/runs/{run_id}/files/{name}")
     async def download(

@@ -57,7 +57,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 code, .mono { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 0.88em; }
@@ -309,3 +309,73 @@ footer { text-align: center; color: var(--muted); font-size: 0.8rem; padding: 24
 .access-dialog .row { justify-content: flex-end; flex-wrap: wrap; }
 .access-dialog input { min-width: 0; width: 100%; }
 .access-dialog #demo-check { margin-inline: -4px; min-height: 65px; }
+
+/* Task-first demo: request, review, then results. */
+.topbar, main { max-width: 960px; }
+.topbar { padding-top: 24px; padding-bottom: 12px; }
+.logo { width: 36px; height: 36px; font-size: 0.9rem; }
+.card { padding: 28px; }
+.request-card { margin-top: 22px; }
+.request-card h2 { font-size: clamp(1.65rem, 4vw, 2.1rem); letter-spacing: -0.5px; line-height: 1.2; }
+.request-card .lead { margin: 12px 0 22px; max-width: 640px; }
+textarea { padding: 14px 16px; line-height: 1.6; min-height: 132px; }
+.hint, .small, summary, .chip { font-size: 0.875rem; }
+.request-actions { gap: 16px; }
+.link-button { color: var(--accent); font-size: 0.875rem; text-underline-offset: 3px; }
+.suggestions { margin-top: 26px; }
+.chips { gap: 8px; }
+.chip { padding: 8px 12px; border-radius: 8px; text-align: left; }
+.coverage { margin-top: 24px; padding-top: 16px; }
+.coverage summary { color: var(--muted); font-weight: 500; }
+h2 { font-size: 1.45rem; line-height: 1.25; }
+.plan-name { font-size: 1rem; font-weight: 500; color: var(--muted); margin: 12px 0; }
+.plan-overview { margin: 16px 0 10px; font-weight: 600; }
+.plan-variables { margin: 0 0 20px; padding-left: 22px; }
+.plan-variables li { padding: 3px 0; }
+#plan-warnings p { margin: 6px 0; }
+.plan-table tr.off td:not(:first-child) { opacity: 0.7; }
+.more { margin-top: 18px; padding-top: 16px; }
+.more[open] > summary { margin-bottom: 14px; }
+.progress-steps { list-style: none; padding: 0; margin: 24px 0 16px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.progress-steps li { padding: 12px 0; border-top: 3px solid var(--line); color: var(--muted); font-weight: 600; }
+.progress-steps li span { display: block; font-size: 0.875rem; font-weight: 400; margin-top: 4px; }
+.progress-steps .active { border-color: var(--accent); color: var(--accent); }
+.progress-steps .done { border-color: var(--ok); color: var(--ok); }
+.result-actions { margin: 22px 0 12px; gap: 20px; }
+.downloads a.main { padding: 12px 22px; font-size: 1rem; }
+#other-downloads { margin-top: 12px; }
+#run-note ul { padding-left: 20px; margin: 8px 0 0; }
+#run-note li + li { margin-top: 5px; }
+#run-note .link-button { margin-top: 10px; color: inherit; }
+.qa-notes { font-size: 0.875rem; padding-left: 20px; color: var(--muted); }
+#result-sources { margin-bottom: 24px; }
+#chart { min-height: 0; }
+.table-wrap { max-width: 100%; }
+#panel-head { font-variant-numeric: tabular-nums; }
+#panel-head th { min-width: 160px; font-size: 0.875rem; }
+#panel-head th:first-child { min-width: 80px; }
+#panel-head td { white-space: nowrap; }
+#panel-head tbody tr:nth-child(even) { background: var(--bg); }
+#panel-shape { margin-top: 8px; }
+.runs-box { background: transparent; padding: 16px 0; border: 0; }
+.runs button { padding: 12px; }
+.runs-box > summary { font-weight: 500; color: var(--muted); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+section { scroll-margin-top: 18px; }
+summary:focus-visible, a:focus-visible, [tabindex="0"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; }
+}
+@media (max-width: 640px) {
+  .topbar { padding: 18px 16px 6px; }
+  main { padding: 0 12px; }
+  .card { padding: 20px 16px; }
+  .request-card { margin-top: 12px; }
+  .request-actions { justify-content: center !important; }
+  .progress-steps { gap: 8px; font-size: 0.875rem; }
+  .progress-steps li span { font-size: 0.8rem; }
+  .runs button { flex-direction: column; align-items: flex-start; }
+  .log-list li { flex-wrap: wrap; }
+  .window { gap: 10px; }
+  .table-wrap { overflow-wrap: normal; }
+}
