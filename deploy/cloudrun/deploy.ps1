@@ -22,7 +22,9 @@ $EnvVars = @(
   "DATA_DIR=/data",
   "MODEL_PROVIDER=gemini",
   "GEMINI_MODEL=$SmartModel",
-  "GEMINI_FAST_MODEL=$FastModel"
+  "GEMINI_FAST_MODEL=$FastModel",
+  "DEMO_DAILY_USD=4.00",
+  "DEMO_MONTHLY_USD=20.00"
   # Limits (defaults shown; uncomment to change without touching the code):
   # "DEMO_DAILY_USD=1.00", "DEMO_MONTHLY_USD=8.00", "DEMO_IP_DAILY_REQUESTS=15",
   # "DEMO_CODE_RUNS_PER_DAY=3", "DEMO_CODE_MAX_RUNS=10", "DEMO_CODE_PLANS_PER_DAY=10",
@@ -34,7 +36,8 @@ $Secrets = @(
   "PROXY_SECRET=demo-proxy-secret:latest",
   "SESSION_SECRET=demo-session-secret:latest",
   "TURNSTILE_SECRET=turnstile-secret:latest",
-  "FRED_API_KEY=FRED_API_KEY:1"
+  "FRED_API_KEY=FRED_API_KEY:1",
+  "USAGE_READ_TOKEN=demo-usage-token:latest"
 ) -join ","
 
 # --no-cpu-throttling = instance-based billing: the pipeline is a background

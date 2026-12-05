@@ -74,6 +74,7 @@ class Settings(BaseSettings):
     # JSON object {code: {label, expires, runs_per_day, max_runs, plans_per_day}}.
     # A file <data_dir>/access_codes.json with the same shape overrides it.
     access_codes: str = ""
+    usage_read_token: SecretStr = SecretStr("")
     public_example_url: str = ""
     # Limits, persisted in <data_dir>/public_limits.json.
     demo_daily_usd: float = Field(default=PUBLIC.demo_daily_usd, gt=0, le=50)
@@ -92,6 +93,7 @@ class Settings(BaseSettings):
         "proxy_secret",
         "session_secret",
         "turnstile_secret",
+        "usage_read_token",
         mode="before",
     )
     @classmethod

@@ -69,6 +69,13 @@ WEB_HEADERS = {
     "Referrer-Policy": "no-referrer",
     "Cache-Control": "no-store",
 }
+USAGE_CORS_HEADERS = {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET, OPTIONS",
+    "Access-Control-Allow-Headers": "Authorization",
+    "Access-Control-Max-Age": "86400",
+    "Cache-Control": "no-store",
+}
 # The public demo loads Cloudflare Turnstile when it asks for an access code.
 ACCESS_HEADERS = {
     **WEB_HEADERS,
@@ -358,6 +365,7 @@ def create_app(
         if grant is None:
             runtime.limits.failed(ip)
             raise PermissionDenied("Unknown or expired access code")
+        runtime.limits.seen(grant.id)
         response = JSONResponse({"label": grant.label})
         response.set_cookie(
             COOKIE,
@@ -401,6 +409,28 @@ def create_app(
 
     # Cloud Run's front end reserves paths ending in "z" (e.g. /healthz) and answers them
     # itself, so the web page uses /v1/health; /healthz stays for Docker and local use.
+    @application.options("/v1/code-usage", include_in_schema=False)
+    async def code_usage_preflight() -> Response:
+        return Response(status_code=204, headers=USAGE_CORS_HEADERS)
+
+    @application.get("/v1/code-usage", include_in_schema=False)
+    async def code_usage(request: Request, runtime: RuntimeDep) -> JSONResponse:
+        expected = runtime.settings.usage_read_token.get_secret_value()
+        if not expected:
+            raise NotFound("Not found")
+        auth = request.headers.get("authorization", "").strip()
+        provided = auth[7:].strip() if auth[:7].lower() == "bearer " else ""
+        if not provided or not hmac.compare_digest(provided.encode(), expected.encode()):
+            return JSONResponse(
+                status_code=403,
+                content={"error": {"code": "permission_denied", "message": "Forbidden"}},
+                headers=USAGE_CORS_HEADERS,
+            )
+        return JSONResponse(
+            {"updated_at": now(), "usage": runtime.limits.all_usage()},
+            headers=USAGE_CORS_HEADERS,
+        )
+
     @application.get("/v1/health")
     @application.get("/healthz")
     async def health(request: Request) -> dict[str, Any]:
