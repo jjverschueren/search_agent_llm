@@ -33,7 +33,8 @@ $Secrets = @(
   "GEMINI_API_KEY=gemini-api-key:latest",
   "PROXY_SECRET=demo-proxy-secret:latest",
   "SESSION_SECRET=demo-session-secret:latest",
-  "TURNSTILE_SECRET=turnstile-secret:latest"
+  "TURNSTILE_SECRET=turnstile-secret:latest",
+  "FRED_API_KEY=FRED_API_KEY:1"
 ) -join ","
 
 # --no-cpu-throttling = instance-based billing: the pipeline is a background
