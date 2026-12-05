@@ -441,3 +441,63 @@ def test_local_mode_has_no_access_flow(tmp_path):
         assert http.get("/v1/me").json() == {"public": False}
         assert http.get("/healthz").json()["public"] is False
         assert http.get("/docs").status_code == 200
+
+
+def test_code_usage_endpoint_and_tracking(tmp_path):
+    clock = Clock()
+    limits = Limits(public_settings(tmp_path), clock)
+    limits.seen("g1")
+    limits.admit("plan", GRANT, "ip1", 0.01)
+    limits.admit("run", GRANT, "ip1", 0.05)
+    summary = limits.all_usage()
+    assert summary["g1"]["opens"] == 1
+    assert summary["g1"]["plans"] == 1
+    assert summary["g1"]["runs"] == 1
+    assert summary["g1"]["last_at"]
+
+    # 404 when usage_read_token is unset
+    no_tok_app = create_app(
+        public_settings(tmp_path / "none"),
+        llm_factory=lambda s, http: ScriptedLLM(route=router()),
+        sources_factory=lambda s, http: {"worldbank": FakeSource(data=DATA)},
+        captcha=captcha,
+    )
+    with TestClient(no_tok_app, base_url=f"https://{HOST}", headers=PROXIED) as http:
+        assert http.get("/v1/code-usage").status_code == 404
+
+    # 403 on bad token, 200 + CORS on valid token + tracks enter/plan/run + neutral app.js text
+    token = "read-token-1234567890"
+    cfg = public_settings(tmp_path / "live", usage_read_token=token)
+    app = create_app(
+        cfg,
+        llm_factory=lambda s, http: ScriptedLLM(route=router()),
+        sources_factory=lambda s, http: {"worldbank": FakeSource(data=DATA)},
+        captcha=captcha,
+    )
+    with TestClient(
+        app, base_url=f"https://{HOST}", headers={**PROXIED, "Origin": f"https://{HOST}"}
+    ) as http:
+        pre = http.options("/v1/code-usage")
+        assert pre.status_code == 204
+        assert pre.headers["access-control-allow-origin"] == "*"
+        bad = http.get("/v1/code-usage", headers={"Authorization": "Bearer wrong"})
+        assert bad.status_code == 403
+        assert bad.headers["access-control-allow-origin"] == "*"
+
+        assert login(http, code="acme-demo-1234").status_code == 200
+        started = run_once(http)
+        assert started.status_code == 202
+        wait(http, started.json()["id"])
+
+        ok = http.get("/v1/code-usage", headers={"Authorization": f"Bearer {token}"})
+        assert ok.status_code == 200
+        assert ok.headers["access-control-allow-origin"] == "*"
+        gid = code_id("acme-demo-1234")
+        entry = ok.json()["usage"][gid]
+        assert entry["opens"] == 1
+        assert entry["plans"] == 1
+        assert entry["runs"] == 1
+
+        js = http.get("/ui/app.js").text
+        assert "demo run" in js and "remaining" in js
+        assert "Demo access for" not in js

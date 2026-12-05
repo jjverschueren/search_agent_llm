@@ -260,7 +260,7 @@ async function loadQuota() {
   if (!result.ok || !result.data.public) return;
   const q = result.data;
   const runsLeft = Math.max(0, Math.min(q.runs_per_day - q.runs_today, q.max_runs - q.runs_total));
-  $("request-hint").textContent = `Demo access for ${q.label}: ${runsLeft} run${runsLeft === 1 ? "" : "s"} left today · code valid until ${q.expires}.`;
+  $("request-hint").textContent = `${runsLeft} demo run${runsLeft === 1 ? "" : "s"} remaining · code valid until ${q.expires}.`;
   $("request-hint").hidden = false;
 }
 

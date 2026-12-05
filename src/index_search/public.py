@@ -303,10 +303,62 @@ class Limits:
                 data["totals"][grant.id] = data["totals"].get(grant.id, 0) + 1
             day["usd"] += reserve_usd
             data["months"][month_key] = month_usd + reserve_usd
+            self._touch_grant(data, grant.id, plans=1 if kind == "plan" else 0)
             ticket = secrets.token_hex(8)
             data["tickets"][ticket] = {"day": day_key, "month": month_key, "usd": reserve_usd}
             self._write(data)
             return ticket
+
+    def _touch_grant(
+        self, data: dict[str, Any], grant_id: str, *, opens: int = 0, plans: int = 0
+    ) -> None:
+        now_iso = self.clock().isoformat()
+        grant_stats = data.setdefault("grant_stats", {})
+        entry = grant_stats.setdefault(
+            grant_id,
+            {"opens": 0, "plans": 0, "runs": 0, "first_at": now_iso, "last_at": now_iso},
+        )
+        entry["opens"] = int(entry.get("opens", 0)) + opens
+        entry["plans"] = int(entry.get("plans", 0)) + plans
+        entry["runs"] = max(int(entry.get("runs", 0)), int(data.get("totals", {}).get(grant_id, 0)))
+        entry["last_at"] = now_iso
+
+    def seen(self, grant_id: str) -> None:
+        """Record that an access code was validated to start a demo session."""
+        with self._lock:
+            data = self._read()
+            self._prune(data)
+            self._touch_grant(data, grant_id, opens=1)
+            self._write(data)
+
+    def all_usage(self) -> dict[str, dict[str, Any]]:
+        """Aggregate opens, plans, and runs per grant id without storing any raw code."""
+        with self._lock:
+            data = self._read()
+        stats = data.get("grant_stats", {})
+        totals = data.get("totals", {})
+        recent_plans: dict[str, int] = {}
+        recent_runs: dict[str, int] = {}
+        for day_entry in data.get("days", {}).values():
+            for gid, counts in day_entry.get("codes", {}).items():
+                recent_plans[gid] = recent_plans.get(gid, 0) + int(counts.get("plans", 0))
+                recent_runs[gid] = recent_runs.get(gid, 0) + int(counts.get("runs", 0))
+        all_ids = set(stats) | set(totals) | set(recent_plans) | set(recent_runs)
+        out: dict[str, dict[str, Any]] = {}
+        for gid in all_ids:
+            entry = stats.get(gid, {})
+            opens = int(entry.get("opens", 0))
+            plans = max(int(entry.get("plans", 0)), recent_plans.get(gid, 0))
+            runs = max(int(entry.get("runs", 0)), int(totals.get(gid, 0)), recent_runs.get(gid, 0))
+            if opens or plans or runs:
+                out[gid] = {
+                    "opens": opens,
+                    "plans": plans,
+                    "runs": runs,
+                    "first_at": str(entry.get("first_at", "")),
+                    "last_at": str(entry.get("last_at", "")),
+                }
+        return out
 
     def settle(self, ticket: str, actual_usd: float) -> None:
         """Replace a reservation by the real cost (never below zero)."""
