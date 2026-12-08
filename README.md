@@ -12,16 +12,17 @@ any industry using public data sources.
 ```text
 "Annual 2010-2024 panel for global healthcare & pharma demand: EU pharma production index,
  population 65+ for Japan, the USA and the EU, vaccines & immunological exports (HS 3002),
- total pharmaceutical exports, pharma exports (HS 30), IMF real GDP growth..."
+ total pharmaceutical exports (HS 30), IMF real GDP growth..."
                                    │
                                    ▼
    plan.json  →  6 scout agents  →  download  →  3-layer QA  →  panel.xlsx + report
-   (reviewed)     (in parallel)     (Python)     (AI + Python)    (15 rows x 20 columns)
+   (reviewed)     (in parallel)     (Python)     (AI + Python)    (15 rows x 19 columns)
 ```
 
 What used to be days of an analyst's time (finding series, mapping codes across sources,
-downloading, checking, reshaping) becomes a few minutes and about **$0.20** of model usage,
-with every number traceable to its source and checked twice.
+downloading, checking, reshaping) becomes under a minute and roughly **$0.12** of model usage
+(the 7-variable example run: 53 s, 29 model calls), with every number traceable to its source
+and checked twice.
 
 ---
 
@@ -121,7 +122,7 @@ Greece and `EU27_2020`, Comtrade uses numeric M49 codes, the IMF has its own agg
 
 ## Quality
 
-- `49` offline tests (`pytest`): source parsers against recorded response shapes, resampling
+- `69` offline tests (`pytest`): source parsers against recorded response shapes, resampling
   rules, anomaly screen, plan normalization, the scout loop (including rejection of a
   hallucinated code and Gemini's thought-signature echo), the full pipeline with a scripted
   model, QA rejection paths, budget exhaustion, and HTTP security rules. The tests block

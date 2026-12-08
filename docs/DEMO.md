@@ -1,13 +1,14 @@
 # Walkthrough and design FAQ
 
-## The 2-minute demo
+## The 2-minute walkthrough
 
 1. `python -m index_search.cli web --open`. Open the **example run** ("Global healthcare and
    pharmaceutical demand drivers") from the Runs list. *"This is a real run: 7 requested variables,
-   5 public databases, about $0.20 of model usage."*
+   5 public databases, 53 seconds and about $0.12 of model usage."*
 2. **Stages**: point at the labels. *"Purple is an AI agent, grey is plain Python. The AI
    decides which series to use; Python downloads, checks and reshapes the numbers."*
-3. **Variable cards**: one is *unresolved* (US pharma production needs a FRED key). *"The
+3. **Variable cards**: all 7 were accepted here. When a source can't provide a concept (for
+   example US pharma production without a FRED key), the card is marked *unresolved*. *"The
    system says it couldn't get the data. It doesn't invent a substitute."*
 4. **Agent activity**: show a scout searching, inspecting, selecting. If a run shows
    *"selection rejected by grounding check"*, that's the anti-hallucination rule at work.
@@ -32,7 +33,7 @@
   agencies with incompatible taxonomies. Encoding catalog judgment in bounded agents while
   keeping data handling deterministic cuts that work to under a minute."*
 
-## Likely questions
+## Design FAQ
 
 **Is it really "agents" or just prompts?**
 Each scout is an LLM loop with tools (`search_catalog`, `inspect_series`) that decides its
@@ -52,7 +53,8 @@ same inputs, it's a Python function, and Python functions get tested.
 **How do you control cost?**
 Model tiering (smart model for planning and the report, fast model for the many scout and
 QA calls) and a per-run budget. Every call reserves its worst-case cost before it's sent,
-so a run can't overspend. A typical run costs $0.15-0.30.
+so a run can't overspend. The 7-variable example run cost $0.12 in 29 calls; cost grows
+with the number of variables, and the public demo caps each run at $0.50.
 
 **Flows vs stocks when changing frequency?**
 Monthly exports to quarterly is a **sum**; an index is a **mean**; population is a

@@ -31,8 +31,8 @@ Qué hace el modo público (`PUBLIC_MODE=true`; en local sigue apagado y nada ca
 
 | Límite | Valor | Variable de entorno |
 | --- | --- | --- |
-| Tope de gasto diario (global) | US$ 1,00 | `DEMO_DAILY_USD` |
-| Tope de gasto mensual | US$ 8,00 | `DEMO_MONTHLY_USD` |
+| Tope de gasto diario (global) | US$ 4,00 | `DEMO_DAILY_USD` |
+| Tope de gasto mensual | US$ 20,00 | `DEMO_MONTHLY_USD` |
 | Presupuesto máximo por ejecución | US$ 0,50 | `RUN_BUDGET_USD` |
 | Presupuesto máximo por plan | US$ 0,15 | `PLAN_BUDGET_USD` |
 | Variables por plan | 10 | `MAX_VARIABLES` |

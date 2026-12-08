@@ -26,7 +26,7 @@ class FRED(Source):
         "interest rates, employment. International: OECD indicators for many countries "
         "(unemployment, CPI, production, interest rates), exchange rates, and IMF world commodity "
         "prices (copper, aluminium, nickel, oil, gas, wheat...; monthly, geo WLD). Broad benchmark "
-        "commodities only. Requires FRED_API_KEY."
+        "commodities only (no niche product spot prices). Requires FRED_API_KEY."
     )
     frequencies = ("annual", "quarterly", "monthly")
     requires_key = True

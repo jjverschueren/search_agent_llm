@@ -20,7 +20,7 @@ class Comtrade(Source):
         "UN Comtrade: international merchandise trade by HS commodity code for ~200 reporting "
         "countries, the EU, and WLD (world total = sum of all reporting countries). Annual "
         "exports/imports to the world, as trade value (USD) or net weight (kg). Use for physical "
-        "goods: pharmaceuticals (HS 30, e.g. 3002 vaccines), pharmaceuticals (HS 30), minerals, "
+        "goods: pharmaceuticals (HS 30, e.g. 3002 vaccines), electronics & machinery (HS 84-85), "
         "food. Annual only (monthly would exceed the free API quota)."
     )
     frequencies = ("annual",)

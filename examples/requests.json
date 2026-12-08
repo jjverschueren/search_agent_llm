@@ -16,18 +16,18 @@
     "demo_description": "Chile, Japan & US · World Bank"
   },
   {
-    "title": "Chile pharmaceutical exports",
-    "request": "pharmaceutical exports in kg (HS 3002) for Chile and Japan, 2015-2024.",
-    "demo_title": "Track pharmaceutical exports",
-    "demo_description": "Chile & Japan · UN Comtrade"
+    "title": "Semiconductor & electronics trade",
+    "request": "Electronic integrated circuits exports in USD (HS 8542) for Korea, Japan and Germany, 2015-2024.",
+    "demo_title": "Track semiconductor exports",
+    "demo_description": "Korea, Japan & Germany · UN Comtrade"
   },
   {
     "title": "Global healthcare and pharmaceutical demand drivers",
-    "request": "I'm building a demand model for pharmaceutical used in pharmaceuticals (X-ray contrast media, amiodarone, levothyroxine, antiseptics). Build an annual panel for 2010-2024 with: the pharmaceutical manufacturing production index for the EU27 and Germany; US pharmaceutical industrial production; population aged 65 and over for the world, Japan, the USA and the EU; current health expenditure as % of GDP for Japan, the USA and the EU; pharmaceutical exports in kg (HS 3002) for Chile and Japan; pharmaceutical exports in USD (HS 30) for Switzerland, Germany and the USA; and real GDP growth for the world, China and the USA including IMF forecasts."
+    "request": "I'm building a demand model for global healthcare and pharmaceuticals. Build an annual panel for 2010-2024 with: the pharmaceutical manufacturing production index for the EU27 and Germany; US pharmaceutical industrial production; population aged 65 and over for the world, Japan, the USA and the EU; current health expenditure as % of GDP for Japan, the USA and the EU; immunological products and vaccines exports in USD (HS 3002) for Germany and the USA; total pharmaceutical exports in USD (HS 30) for Switzerland, Germany and the USA; and real GDP growth for the world, China and the USA including IMF forecasts."
   },
   {
-    "title": "semiconductor supply chain",
-    "request": "Annual 2015-2024 panel on the semiconductor supply chain: semiconductor carbonate exports in kg (HS 8703) for Chile and Argentina, semiconductor oxide and hydroxide exports (HS 8542) for Chile and China, semiconductor carbonate imports for China, Korea and Japan, and real GDP growth for China, Korea and Japan with IMF forecasts to 2028."
+    "title": "Automotive manufacturing & trade",
+    "request": "Annual 2015-2024 panel on automotive manufacturing and trade: passenger motor vehicles exports in USD (HS 8703) for Germany, Japan and Mexico, industrial production index for motor vehicles in Germany and the EU27, and real GDP growth for the USA, Germany and Mexico with IMF forecasts to 2028."
   },
   {
     "title": "European energy and industry (monthly)",
