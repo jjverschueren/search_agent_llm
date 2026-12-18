@@ -252,16 +252,32 @@ async function loadHealth() {
 
 }
 
-// Public demo: no API docs link, and show what is left on the visitor's access code.
+// Check the active code, not the shared network or spending caps.
+let codeLimit = "";
+
 async function loadQuota() {
-  const docs = document.querySelector('a[href="/docs"]');
-  if (docs) docs.hidden = true;
   const result = await api("/v1/me");
-  if (!result.ok || !result.data.public) return;
+  if (!result.ok || !result.data?.public) return result;
   const q = result.data;
   const runsLeft = Math.max(0, Math.min(q.runs_per_day - q.runs_today, q.max_runs - q.runs_total));
+  codeLimit = q.runs_total >= q.max_runs ? "This code has no runs left."
+    : runsLeft === 0 ? "This code has no runs left today." : "";
   $("request-hint").textContent = `${runsLeft} demo run${runsLeft === 1 ? "" : "s"} remaining · code valid until ${q.expires}.`;
-  $("request-hint").hidden = false;
+  $("request-hint").hidden = !!codeLimit;
+  renderCodeLimit();
+  return result;
+}
+
+function renderCodeLimit() {
+  const notice = $("code-limit");
+  const onRun = !$("run-card").hidden && !state.recorded;
+  // Keep the current session while polling and let the visitor download the last run.
+  notice.hidden = !codeLimit || (onRun && ["queued", "running"].includes(state.run.state.status));
+  if (notice.hidden) return;
+  const anchor = onRun ? "result-actions" : $("plan-card").hidden ? "request-hint" : "run-hint";
+  $(anchor).after(notice);
+  $("code-limit-message").textContent = codeLimit +
+    (onRun && state.run.state.files.length ? " Download your files before switching codes." : "");
 }
 
 async function loadExamples() {
@@ -427,6 +443,7 @@ async function askForDemoCode(resume) {
   const dialog = $("demo-access");
   if (dialog.open) return;
   pendingDemoAction = resume;
+  $("demo-access-title").textContent = codeLimit ? "Enter another access code" : "Enter your access code";
   setDemoError("");
   $("demo-continue").disabled = true;
   dialog.showModal();
@@ -461,22 +478,35 @@ async function unlockDemo(event) {
   unlockingDemo = true;
   button.disabled = true;
   setDemoError("");
-  const result = await api("/v1/access", { method: "POST", body: { code, token } });
+  const result = await api("/v1/access", {
+    method: "POST", body: { code, token, require_runs: !!codeLimit },
+  });
+  let error = result.ok ? "" : result.message;
+  if (result.ok) {
+    // Run history and downloads belong to the code that created them.
+    if (!$("run-card").hidden && !state.recorded) newRequest(true);
+    $("runs-box").hidden = true;
+    $("runs").replaceChildren();
+    loadRuns();
+    const session = await loadQuota();
+    if (!session.ok) error = session.message;
+    else if (codeLimit) error = codeLimit + " Try another code.";
+  }
   unlockingDemo = false;
   // If the visitor cancelled during verification, don't run the query.
   if (pendingDemoAction !== resume || !$("demo-access").open) {
     if (demoWidget !== null && window.turnstile.getResponse(demoWidget)) button.disabled = false;
     return;
   }
-  if (!result.ok) {
+  if (error) {
     window.turnstile.reset(demoWidget);
-    setDemoError(result.message);
+    setDemoError(error);
+    $("demo-code").select();
     return;
   }
   pendingDemoAction = null;
   $("demo-access").close();
-  loadQuota();
-  loadRuns();
+  showError("");
   await resume();
 }
 
@@ -492,10 +522,10 @@ async function draftPlan(event) {
   showError("");
   // Don't send the visitor's query before the server confirms their session.
   if ($("demo-check").dataset.sitekey) {
-    const session = await api("/v1/me");
-    if (!session.ok) {
+    const session = await loadQuota();
+    if (!session.ok || codeLimit) {
       button.disabled = false;
-      if (session.code === "access_required") askForDemoCode(() => submitPlan(request));
+      if (session.code === "access_required" || session.ok) askForDemoCode(() => submitPlan(request));
       else showError(session.message, session.code);
       return;
     }
@@ -546,6 +576,7 @@ async function submitPlan(request) {
   $("sample-card").inert = false;
   $("example-button").disabled = !(state.sample || state.exampleId || state.health?.example_url);
   if (result.code === "access_required") { askForDemoCode(() => submitPlan(request)); return; }
+  if (result.code === "demo_limit") loadQuota();
   if (!result.ok) { showError(result.message, result.code); return; }
   state.plan = result.data.plan;
   state.request = request;
@@ -647,6 +678,7 @@ async function submitRun(body) {
   $("runs-box").inert = false;
   $("sample-card").inert = false;
   if (result.code === "access_required") { askForDemoCode(() => submitRun(body)); return; }
+  if (result.code === "demo_limit") loadQuota();
   if (!result.ok) { showError(result.message, result.code); return; }
   if (state.health?.public) loadQuota();
   openRun(result.data.id, true);
@@ -933,6 +965,7 @@ function showView(view) {
   $("plan-card").hidden = view !== "plan";
   $("run-card").hidden = view !== "run" && view !== "example";
   $("new-button").hidden = showRequest;
+  renderCodeLimit();
   const exampleOpen = view === "example";
   $("example-button").setAttribute("aria-expanded", String(exampleOpen));
   $("example-button").textContent = exampleOpen ? "Hide example" : "Show example";
@@ -988,6 +1021,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!event.repeat) $("request-form").requestSubmit();
   });
   $("demo-access-form").addEventListener("submit", unlockDemo);
+  $("change-code").addEventListener("click", () => askForDemoCode(() => {
+    $($("plan-card").hidden ? "request" : "run-button").focus();
+  }));
   $("demo-cancel").addEventListener("click", () => $("demo-access").close());
   $("demo-access").addEventListener("close", () => {
     if ($("demo-access").open) return;

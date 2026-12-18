@@ -16,6 +16,9 @@
 .request-actions .secondary { font-size: 0.9rem; font-weight: 600; border-color: var(--accent); color: var(--accent); background: var(--chip); padding: 10px 18px; }
 .request-actions .secondary:hover:not(:disabled) { background: var(--accent); color: var(--accent-text); }
 #request-help { font-size: 0.8rem; line-height: 1.5; }
+#code-limit { gap: 10px; margin-top: 16px; }
+#code-limit-message { flex: 1 1 240px; }
+#change-code { font-size: 0.875rem; font-weight: 600; }
 .chips { display: grid; grid-template-columns: 1fr; gap: 7px; }
 .chip { border: 1px solid var(--line); background: transparent; padding: 10px 12px; transition: border-color 120ms, background 120ms; }
 .chip:hover, .chip:focus-visible { background: var(--chip); border-color: var(--accent); }

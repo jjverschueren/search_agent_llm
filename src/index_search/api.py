@@ -103,6 +103,7 @@ class RunRequest(StrictModel):
 class AccessRequest(StrictModel):
     code: str = Field(min_length=1, max_length=64)
     token: str = Field(default="", max_length=4096)
+    require_runs: bool = False
 
 
 class Runtime:
@@ -365,6 +366,14 @@ def create_app(
         if grant is None:
             runtime.limits.failed(ip)
             raise PermissionDenied("Unknown or expired access code")
+        # A failed switch must leave the current session and its downloads intact.
+        # Regular sign-in still allows an exhausted code to open its history.
+        if body.require_runs:
+            usage = runtime.limits.usage(grant)
+            if usage["runs_total"] >= grant.max_runs:
+                raise DemoLimit("This code has no runs left. Try another code.")
+            if usage["runs_today"] >= grant.runs_per_day:
+                raise DemoLimit("This code has no runs left today. Try another code.")
         runtime.limits.seen(grant.id)
         response = JSONResponse({"label": grant.label})
         response.set_cookie(

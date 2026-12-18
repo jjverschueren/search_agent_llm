@@ -327,6 +327,42 @@ def test_each_code_only_sees_its_own_runs_and_the_example(demo):
 # ---------------------------------------------------------------- quotas and caps
 
 
+def test_switch_codes_in_one_session_after_three_runs(demo):
+    client, config = demo
+    http = client()
+    codes = {
+        "three-demo": {"expires": "2099-12-31", "max_runs": 3, "runs_per_day": 3},
+        "next-demo": {"expires": "2099-12-31", "max_runs": 100, "runs_per_day": 100},
+        "empty-demo": {"expires": "2099-12-31", "max_runs": 0},
+        "daily-demo": {"expires": "2099-12-31", "runs_per_day": 0},
+    }
+    config.data_dir.mkdir(parents=True, exist_ok=True)
+    (config.data_dir / "access_codes.json").write_text(json.dumps(codes))
+    assert login(http, code="three-demo").status_code == 200
+    for _ in range(3):
+        run_id = run_once(http).json()["id"]
+        wait(http, run_id)
+    quota = http.get("/v1/me").json()
+    assert quota["runs_total"] == quota["max_runs"] == 3
+    assert run_once(http).status_code == 429
+    assert login(http, code="wrong-code").status_code == 403
+    switch = {"token": "human", "require_runs": True}
+    for code in ("empty-demo", "daily-demo"):
+        refused = http.post("/v1/access", json={**switch, "code": code})
+        assert refused.status_code == 429
+        assert "set-cookie" not in refused.headers
+    assert http.get(f"/v1/runs/{run_id}/files/panel.xlsx").status_code == 200
+    assert http.post("/v1/access", json={**switch, "code": "next-demo"}).status_code == 200
+    quota = http.get("/v1/me").json()
+    assert quota["max_runs"] == quota["runs_per_day"] == 100
+    assert quota["runs_total"] == 0
+    assert http.get(f"/v1/runs/{run_id}").status_code == 404
+    wait(http, run_once(http).json()["id"])
+    assert http.get("/v1/me").json()["runs_total"] == 1
+    assert login(http, code="three-demo").status_code == 200
+    assert http.get("/v1/me").json()["runs_total"] == 3
+
+
 def test_per_code_quotas_and_settled_cost(demo):
     client, config = demo
     http = client()
